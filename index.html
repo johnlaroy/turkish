@@ -68,12 +68,13 @@
     .help-body{padding:var(--space-6);display:grid;gap:var(--space-6)}.help-body h3{font-family:var(--font-display);margin-bottom:var(--space-3)}
     .part{border:1px solid var(--color-divider);border-radius:var(--radius-xl);background:var(--color-surface-offset);overflow:hidden}.part button{text-align:left}.part-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-4);align-items:center;width:100%;padding:var(--space-5)}.part-main strong{display:block;font-family:var(--font-display);font-size:var(--text-lg);line-height:1.2;margin-bottom:var(--space-1)}.part-main svg,.part-main .tips-tile{width:56px;height:56px}
     .part.play .part-main{background:linear-gradient(115deg,#0c2350,#1d4f9e 60%,#c2604f);color:#fff}.part-main:hover strong,.part-pages button:hover b{text-decoration:underline}.part :focus-visible{outline-offset:-3px}
+    .part-key{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);align-items:center;max-width:none;padding:var(--space-3) var(--space-5);background:var(--color-surface);font-size:var(--text-sm)}
     .part-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--color-divider);border-top:1px solid var(--color-divider)}.part-pages button{min-height:44px;padding:var(--space-3) var(--space-5);background:var(--color-surface)}.part-pages b{display:block;font-size:var(--text-sm)}.part-pages small{display:block;font-size:13px;line-height:1.4;color:var(--color-text-muted)}
     .tips-tile{display:grid;place-items:center;flex:none;border-radius:12px;background:var(--color-primary);color:#fff;font:700 28px/1 var(--font-display);font-style:normal}
     @media (max-width:560px){.part-pages{grid-template-columns:1fr}}
     .anatomy{display:flex;flex-wrap:wrap;gap:var(--space-1);font-family:var(--font-display);font-size:var(--text-lg)}.anatomy span{padding:var(--space-1) var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-offset);border:1px solid var(--color-divider)}.words{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-4)}.words .anatomy{font-size:var(--text-xl)}.words+.hint{margin-top:var(--space-3)}details.why summary{cursor:pointer;font-weight:700;font-size:var(--text-base)}details.why[open] summary{margin-bottom:var(--space-3)}.anatomy span i{display:block;font:500 var(--text-xs) var(--font-body);color:var(--color-text-muted);font-style:normal}
     .keys{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);font-size:var(--text-sm)}kbd{display:inline-block;min-width:1.7em;padding:0 .4em;border-radius:6px;border:1px solid var(--color-border);border-bottom-width:2px;background:var(--color-surface-2);font:700 .85em var(--font-body);text-align:center}
-    .help-foot{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center;flex-wrap:wrap;padding:var(--space-4) var(--space-6);border-top:1px solid var(--color-divider)}
+    .help-foot{display:flex;justify-content:flex-end;gap:var(--space-3);align-items:center;flex-wrap:wrap;padding:var(--space-4) var(--space-6);border-top:1px solid var(--color-divider)}
     .help-foot .go{min-height:44px;padding:0 var(--space-6);border-radius:var(--radius-full);background:var(--tr-red);color:#fff;font-weight:700}
     @media (max-width:700px){.title p{display:none}}
     @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -224,9 +225,49 @@
     @media (max-width:620px){.gm-pace .gm-speed{grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding:2px 12px}.gm-pace label small{display:none}}
     @media (max-width:620px){.gm-mine{grid-template-columns:minmax(0,1fr)}.gm-mine{max-height:352px}}
     @media (max-width:900px){.gm-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    /* ---------- The window: a slim banner, and pages that fit under it ---------- */
+    .appbar{padding-top:var(--space-2)}.logo .app-icon{width:36px;height:36px;border-radius:10px}.logo .title h1{margin:0;font-size:1.5rem}.appbar .header{padding-bottom:var(--space-2)}
+    .nav .game,.nav .tips{min-height:46px;padding:3px 16px 3px 6px;border-width:2px;border-radius:13px;box-shadow:none}.nav .game b,.nav .tips b{font-size:17px}.nav .game small,.nav .tips small{font-size:12px}.nav .game svg{width:36px;height:36px}.nav .tips-tile{width:32px;height:32px;font-size:19px;border-radius:9px}
+    .nav .game.active{box-shadow:0 0 0 2px var(--color-bg),0 0 0 4px #E30A17}.nav .tips.active{box-shadow:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-primary)}.nav .study button{min-height:40px}
+    .gm.still .gm-console{display:none}
+    @media (min-width:761px){
+      .appbar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:var(--space-2) var(--space-4);align-items:center;padding-bottom:var(--space-2)}.appbar .header,.appbar .nav{display:contents}
+      .appbar .logo{order:1}.appbar .game{order:2}.appbar .tips{order:3}.appbar .actions{order:4;grid-column:5}.appbar .study{order:5;grid-column:1/-1;padding:0}
+    }
+    /* Nothing scrolls but a tips page longer than the window, under the banner. Phones scroll as usual, because of their keyboard. */
+    @media (min-width:621px) and (min-height:500px){
+      body{height:100dvh;overflow:hidden}.shell{max-width:none;height:100%;padding:0;display:flex;flex-direction:column;--side:max(16px,calc((100% - 1328px)/2))}
+      .appbar{position:static;flex:none;margin:0;padding-left:var(--side);padding-right:var(--side)}
+      main{flex:1;min-height:0}.page.active{height:100%;overflow-y:auto;align-content:start;padding:16px var(--side) 24px}
+      #page6.active{overflow:hidden;display:block;padding:12px var(--side)}.gm{height:100%;display:flex;flex-direction:column}.gm .gm-stage,.gm.home .gm-stage{flex:1;height:auto;min-height:0}.gm.home .gm-over{position:absolute;min-height:0}.gm-console{flex:none}
+      .gm-over{place-items:safe center}.gm-over.front{place-items:stretch}
+    }
+    @media (min-width:761px) and (min-height:500px) and (max-height:800px){
+      .gm-over{padding:12px 16px}.gm-over.front{padding:16px 24px}.gm-home{gap:12px}.gm-logo h2{font-size:clamp(2.6rem,1.4rem + 3vw,4rem)}.gm-logo p{margin-top:2px;font-size:17px}.gm-play{min-height:58px;padding:5px 22px 5px 14px}
+      .gm-case{gap:4px;padding:10px 18px}.gm-case h3{font-size:18px}.gm-case span b{font-size:15px}.gm-case strong{font-size:20px}.gm-case svg{width:30px;height:30px}
+      .gm-tiles button{padding:9px 14px 8px}.gm-tiles .st{min-height:32px;margin-top:2px}.gm-tiles .vs{font-size:13.5px;line-height:1.35}.gm-tiles .cta{margin-top:4px;padding:6px 14px}
+      .gm-card{gap:10px}.gm-card.wide{gap:8px}#gmOpts,#gmTable{gap:5px}.gm-card h3{font-size:15px;line-height:1.3}.gm-chip{min-height:42px;padding:2px 12px;line-height:1.25}.gm-chosen{padding:5px 6px 5px 14px}.gm .gold,.gm-card .red,.gm-card .plain{min-height:44px}.gm-tabs button{padding:4px 14px}.gm-seg button{min-height:38px}.gm-mine{max-height:172px}.gm table td,.gm table th{padding-top:3px;padding-bottom:3px}.gm-note{line-height:1.4}
+      .gm-console{padding:8px 14px 10px}.gm-entry input,.gm .gm-entry .red{height:48px;min-height:48px}
+    }
+    @media (min-width:761px) and (min-height:500px) and (max-height:720px){
+      .gm-chip{display:flex;gap:6px;align-items:center;min-height:34px;padding:1px 10px}.gm-chip b{font-size:14px}.gm-chip small{font-size:12px}#gmOpts,#gmTable{gap:3px}.gm-chips{gap:5px}.gm-tabs button{padding:2px 12px}.gm-card.wide{gap:6px}.gm-seg button{min-height:34px}.gm-mine{grid-auto-rows:32px;max-height:112px}.gm table td,.gm table th{padding-top:1px;padding-bottom:1px;font-size:14.5px}
+      .gm-tips{margin-bottom:5px;padding:4px 14px;font-size:15px}.gm-top{margin-bottom:5px}.gm-keys button{min-height:36px}.gm-pace{margin-top:5px}.gm-pace .gm-speed{padding:0 16px}.gm-pace label{display:flex;flex-wrap:nowrap}.gm-pace label small{min-width:0;white-space:nowrap}.gm-hud{padding-top:4px;padding-bottom:12px}.gm-hud button{min-height:36px}.help-foot{display:none}
+    }
+    @media (max-height:800px){.help-head{padding:var(--space-3) var(--space-6)}.help-body{padding:var(--space-4) var(--space-6);gap:var(--space-4)}.help-body .part-main{padding:var(--space-3) var(--space-5)}.help-body .part-pages button{padding:var(--space-2) var(--space-5)}.help-body .part-key{padding:var(--space-2) var(--space-5)}.help-foot{padding:var(--space-2) var(--space-6)}}
+    @media (max-width:620px){.nav .game,.nav .tips{padding:3px 6px 3px 5px;gap:7px}.nav .game b,.nav .tips b{font-size:15px;white-space:nowrap}.nav .game svg{width:32px;height:32px}.nav .tips-tile{width:30px;height:30px}}
       /* ---------- The website's own additions: phones ---------- */
     #pSet{border-radius:24px}
-    @media (max-width:760px){.appbar{position:static}.nav .study{overscroll-behavior-x:contain}}
+    .nav .study{overscroll-behavior-x:contain}
+    /* Phones and very short windows also fit the screen: only a long page or menu scrolls, inside its own area. */
+    @media (max-width:620px),(max-height:499px){
+      html{overflow:hidden}body{position:fixed;top:var(--vvt,0px);left:0;width:100%;min-height:0;height:var(--vvh,100dvh);overflow:hidden}
+      .shell{max-width:none;height:100%;padding:0;display:flex;flex-direction:column}.appbar{position:static;flex:none;margin:0;padding-left:12px;padding-right:12px}
+      main{flex:1;min-height:0}.page.active{height:100%;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:14px 12px 24px}
+      #page6.active{overflow:hidden;display:block;padding:8px}.gm{height:100%;display:flex;flex-direction:column}.gm .gm-stage,.gm.home .gm-stage{flex:1;height:auto;min-height:0}.gm.home .gm-over{position:absolute;min-height:0}.gm-console{flex:none}
+      .gm-over{overscroll-behavior:contain}body.gm-playing .appbar{display:none}
+      .gm-case{display:none}.gm-over.front{padding:14px 12px}.gm-home{gap:12px;align-content:space-between}.gm-logo{gap:6px}.gm-logo h2{font-size:2.6rem}.gm-logo p{margin-top:0;font-size:16px}.gm-play{min-height:58px;padding:4px 22px 4px 12px}
+      .gm-tiles{gap:8px}.gm-tiles button{padding:9px 10px}.gm-tiles b{font-size:17px}.gm-tiles .vs,.gm-tiles .best{display:none}.gm-tiles .st{min-height:32px;margin-top:auto}.gm-tiles .cta{margin-top:auto;padding:5px 12px}
+    }
     @media (max-width:360px){.gm-hud{flex-wrap:nowrap;gap:2px 8px;font-size:13px}#gmShields i{width:16px;height:16px;margin-left:2px}#gmStreak{display:none}}
     /* The phone's keyboard is open: keep the sky, the letters and the answer box on screen, and drop the rest. */
     .gm.tight .gm-console{padding:6px 10px 8px}.gm.tight .gm-pace{display:none}.gm.tight .gm-top{gap:4px;margin-bottom:6px}.gm.tight .gm-say{font-size:14px;line-height:1.35;min-height:1.35em}.gm.tight .gm-entry input,.gm.tight .gm-entry .red{height:46px;min-height:46px}.gm.tight .gm-keys button{min-height:40px}
@@ -238,10 +279,10 @@
   <div class="shell">
     <div class="appbar">
     <header class="header">
-      <div class="logo"><img class="app-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23E30A17%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2232%22%20r%3D%2212%22%20fill%3D%22%23E30A17%22/%3E%3Cpolygon%20points%3D%2237.30%2C32.00%2042.15%2C30.30%2042.28%2C25.15%2045.40%2C29.24%2050.32%2C27.77%2047.40%2C32.00%2050.32%2C36.23%2045.40%2C34.76%2042.28%2C38.85%2042.15%2C33.70%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" /><div class="title"><h1>Türkçe</h1><p>Turkish verbs, endings and phrases, with the why behind every change.</p></div></div>
-      <div class="actions"><button class="help-btn" id="helpOpen" title="How to use (press ?)">? How to use</button><button class="theme-toggle" data-theme-toggle aria-label="Switch light or dark theme">◐</button></div>
+      <div class="logo"><img class="app-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23E30A17%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2232%22%20r%3D%2212%22%20fill%3D%22%23E30A17%22/%3E%3Cpolygon%20points%3D%2237.30%2C32.00%2042.15%2C30.30%2042.28%2C25.15%2045.40%2C29.24%2050.32%2C27.77%2047.40%2C32.00%2050.32%2C36.23%2045.40%2C34.76%2042.28%2C38.85%2042.15%2C33.70%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" /><div class="title"><h1>Türkçe</h1></div></div>
+      <div class="actions"><button class="help-btn" id="helpOpen">How to use</button><button class="theme-toggle" data-theme-toggle aria-label="Switch light or dark theme">◐</button></div>
     </header>
-    <nav class="nav" aria-label="Page navigation"><button class="game active" data-page="page6" title="Play (press G)"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v5" stroke="#f3c667" stroke-width="2" stroke-linecap="round"/><path d="M13 22C13 5 35 5 35 22Z" fill="#8fe6e0"/><ellipse cx="24" cy="18" rx="7" ry="8" fill="#2f8f6a"/><circle cx="21.2" cy="15.5" r="2.5" fill="#fff"/><circle cx="26.8" cy="15.5" r="2.5" fill="#fff"/><circle cx="21.6" cy="16" r="1.2" fill="#0b2540"/><circle cx="26.4" cy="16" r="1.2" fill="#0b2540"/><ellipse cx="24" cy="24.5" rx="21" ry="7" fill="#d3213a" stroke="#f3c667" stroke-width="2"/><g fill="#f3c667"><circle cx="10" cy="24.5" r="1.9"/><circle cx="17" cy="26.5" r="1.9"/><circle cx="24" cy="27.2" r="1.9"/><circle cx="31" cy="26.5" r="1.9"/><circle cx="38" cy="24.5" r="1.9"/></g><path d="M24 46C15 45 16 38 17 34q4 2 4.500 4Q22 35 24 32.500 26 35 26.500 38 27 36 31 34c1 4 2 11-7 12Z" fill="#ff8a6b" stroke="#fff3dc" stroke-width="1"/></svg><span><b>Verb Blaster</b><small id="navStars">Play</small></span></button><button class="tips" id="navTips" title="Language Tips (press L)"><i class="tips-tile" aria-hidden="true">ğ</i><span><b>Language Tips</b><small>How Turkish works</small></span></button><div class="study"><button data-page="page7"><span class="k">1</span>Pronunciation</button><button data-page="page1"><span class="k">2</span>Phrase Builder</button><button data-page="page2"><span class="k">3</span>Pronouns and Endings</button><button data-page="page3"><span class="k">4</span>Flashcards</button><button data-page="page4"><span class="k">5</span>Phrases</button><button data-page="page5"><span class="k">6</span>More Verb Forms</button></div></nav>
+    <nav class="nav" aria-label="Page navigation"><button class="game active" data-page="page6"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v5" stroke="#f3c667" stroke-width="2" stroke-linecap="round"/><path d="M13 22C13 5 35 5 35 22Z" fill="#8fe6e0"/><ellipse cx="24" cy="18" rx="7" ry="8" fill="#2f8f6a"/><circle cx="21.2" cy="15.5" r="2.5" fill="#fff"/><circle cx="26.8" cy="15.5" r="2.5" fill="#fff"/><circle cx="21.6" cy="16" r="1.2" fill="#0b2540"/><circle cx="26.4" cy="16" r="1.2" fill="#0b2540"/><ellipse cx="24" cy="24.5" rx="21" ry="7" fill="#d3213a" stroke="#f3c667" stroke-width="2"/><g fill="#f3c667"><circle cx="10" cy="24.5" r="1.9"/><circle cx="17" cy="26.5" r="1.9"/><circle cx="24" cy="27.2" r="1.9"/><circle cx="31" cy="26.5" r="1.9"/><circle cx="38" cy="24.5" r="1.9"/></g><path d="M24 46C15 45 16 38 17 34q4 2 4.500 4Q22 35 24 32.500 26 35 26.500 38 27 36 31 34c1 4 2 11-7 12Z" fill="#ff8a6b" stroke="#fff3dc" stroke-width="1"/></svg><span><b>Verb Blaster</b><small id="navStars">Play</small></span></button><button class="tips" id="navTips"><i class="tips-tile" aria-hidden="true">ğ</i><span><b>Language Tips</b><small>How Turkish works</small></span></button><div class="study"><button data-page="page7"><span class="k">1</span>Pronunciation</button><button data-page="page1"><span class="k">2</span>Phrase Builder</button><button data-page="page2"><span class="k">3</span>Pronouns and Endings</button><button data-page="page3"><span class="k">4</span>Flashcards</button><button data-page="page4"><span class="k">5</span>Phrases</button><button data-page="page5"><span class="k">6</span>More Verb Forms</button></div></nav>
     </div>
     <main>
       <section class="page" id="page7">
@@ -327,7 +368,6 @@
         </div>
       </section>
     </main>
-    <footer>Türkçe · Verb Blaster, plus six pages of Language Tips. Press <kbd>?</kbd> any time for the guide. Pronunciation lines are approximate.</footer>
   </div>
   <script>
     // ---------- Data ----------
@@ -726,7 +766,7 @@
     renderObjects(); renderTimes(); renderVerbButtons(); fillTables(); loadDeck('v'); loadDeck('p'); render();
     document.getElementById('levelTabs').addEventListener('click',e=>{const b=e.target.closest('[data-level]'); if(b) setLevel(+b.dataset.level)});
     document.getElementById('levelPrev').onclick=()=>setLevel(state.level-1); document.getElementById('levelNext').onclick=()=>setLevel(state.level+1);
-    document.querySelectorAll('.nav [data-page]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.nav [data-page]').forEach(b=>b.classList.toggle('active',b===btn)); document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.page)); const tips=btn.dataset.page!=='page6',t=document.getElementById('navTips'); document.querySelector('.nav').classList.toggle('in-tips',tips); if(t) t.classList.toggle('active',tips)});
+    document.querySelectorAll('.nav [data-page]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.nav [data-page]').forEach(b=>b.classList.toggle('active',b===btn)); document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.page)); document.getElementById(btn.dataset.page).scrollTop=0; const tips=btn.dataset.page!=='page6',t=document.getElementById('navTips'); document.querySelector('.nav').classList.toggle('in-tips',tips); if(t) t.classList.toggle('active',tips)});
     document.querySelector('[data-theme-toggle]').onclick=()=>document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
   </script>
   <script>
@@ -966,7 +1006,7 @@
   <dialog class="help" id="help" aria-labelledby="helpTitle">
     <div class="help-head"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23E30A17%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2232%22%20r%3D%2212%22%20fill%3D%22%23E30A17%22/%3E%3Cpolygon%20points%3D%2237.30%2C32.00%2042.15%2C30.30%2042.28%2C25.15%2045.40%2C29.24%2050.32%2C27.77%2047.40%2C32.00%2050.32%2C36.23%2045.40%2C34.76%2042.28%2C38.85%2042.15%2C33.70%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" /><h2 id="helpTitle">Hoş geldin! Welcome</h2><button id="helpClose" aria-label="Close guide">×</button></div>
     <div class="help-body">
-      <section class="part play"><button class="part-main" data-go="page6"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v5" stroke="#f3c667" stroke-width="2" stroke-linecap="round"/><path d="M13 22C13 5 35 5 35 22Z" fill="#8fe6e0"/><ellipse cx="24" cy="18" rx="7" ry="8" fill="#2f8f6a"/><circle cx="21.2" cy="15.5" r="2.5" fill="#fff"/><circle cx="26.8" cy="15.5" r="2.5" fill="#fff"/><circle cx="21.6" cy="16" r="1.2" fill="#0b2540"/><circle cx="26.4" cy="16" r="1.2" fill="#0b2540"/><ellipse cx="24" cy="24.5" rx="21" ry="7" fill="#d3213a" stroke="#f3c667" stroke-width="2"/><g fill="#f3c667"><circle cx="10" cy="24.5" r="1.9"/><circle cx="17" cy="26.5" r="1.9"/><circle cx="24" cy="27.2" r="1.9"/><circle cx="31" cy="26.5" r="1.9"/><circle cx="38" cy="24.5" r="1.9"/></g><path d="M24 46C15 45 16 38 17 34q4 2 4.500 4Q22 35 24 32.500 26 35 26.500 38 27 36 31 34c1 4 2 11-7 12Z" fill="#ff8a6b" stroke="#fff3dc" stroke-width="1"/></svg><span><strong>Verb Blaster</strong><small>The game. English verbs fall from the sky, and you type each one in Turkish before it lands. Choose your verbs and level, and earn stars and trophies on every verb.</small></span></button></section>
+      <section class="part play"><button class="part-main" data-go="page6"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v5" stroke="#f3c667" stroke-width="2" stroke-linecap="round"/><path d="M13 22C13 5 35 5 35 22Z" fill="#8fe6e0"/><ellipse cx="24" cy="18" rx="7" ry="8" fill="#2f8f6a"/><circle cx="21.2" cy="15.5" r="2.5" fill="#fff"/><circle cx="26.8" cy="15.5" r="2.5" fill="#fff"/><circle cx="21.6" cy="16" r="1.2" fill="#0b2540"/><circle cx="26.4" cy="16" r="1.2" fill="#0b2540"/><ellipse cx="24" cy="24.5" rx="21" ry="7" fill="#d3213a" stroke="#f3c667" stroke-width="2"/><g fill="#f3c667"><circle cx="10" cy="24.5" r="1.9"/><circle cx="17" cy="26.5" r="1.9"/><circle cx="24" cy="27.2" r="1.9"/><circle cx="31" cy="26.5" r="1.9"/><circle cx="38" cy="24.5" r="1.9"/></g><path d="M24 46C15 45 16 38 17 34q4 2 4.500 4Q22 35 24 32.500 26 35 26.500 38 27 36 31 34c1 4 2 11-7 12Z" fill="#ff8a6b" stroke="#fff3dc" stroke-width="1"/></svg><span><strong>Verb Blaster</strong><small>The game. English verbs fall from the sky, and you type each one in Turkish before it lands. Choose your verbs and level, and earn stars and trophies on every verb.</small></span></button><p class="part-key"><span><kbd>⌘</kbd> + <kbd>C</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>G</kbd> <kbd>U</kbd> <kbd>I</kbd></span> types ç ş ö ğ ü ı while you play (Control on Windows)</p></section>
       <section class="part"><button class="part-main" data-go="tips"><i class="tips-tile" aria-hidden="true">ğ</i><span><strong>Language Tips</strong><small>Six short pages on how Turkish works, for when you want to know why.</small></span></button>
         <div class="part-pages">
           <button data-go="page7"><b>Pronunciation</b><small>All 29 letters and their sounds, new ones first.</small></button>
@@ -976,9 +1016,8 @@
           <button data-go="page4"><b>Phrases</b><small>Everyday phrases, ready to use.</small></button>
           <button data-go="page5"><b>More Verb Forms</b><small>Habits, can, must, commands and “apparently”.</small></button>
         </div></section>
-      <section><h3>Shortcuts</h3><div class="keys"><span><kbd>G</kbd> Verb Blaster</span><span><kbd>L</kbd> Language Tips</span><span><kbd>1</kbd>–<kbd>6</kbd> its pages</span><span><kbd>?</kbd> this guide</span><span><kbd>Space</kbd> flip a flashcard</span><span><kbd>←</kbd> <kbd>→</kbd> previous / next flashcard</span><span><kbd>⌘</kbd> + <kbd>C</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>G</kbd> <kbd>U</kbd> <kbd>I</kbd> type ç ş ö ğ ü ı in Verb Blaster (Control on Windows)</span></div><p class="hint" style="margin-top:var(--space-3)">The app opens on Verb Blaster, and remembers your stars, scores, phrase level and flashcard language in this browser only. Nothing is sent anywhere. Clearing your browser data clears your stars.</p></section>
     </div>
-    <div class="help-foot"><span class="hint">Open this again with the <strong>? How to use</strong> button.</span><button class="go" id="helpStart">Start learning</button></div>
+    <div class="help-foot"><button class="go" id="helpStart">Start learning</button></div>
   </dialog>
   <script>
   {
@@ -1203,7 +1242,7 @@
     const cv=$('gmCanvas'),cx=cv.getContext('2d'),input=$('gmInput'),over=$('gmOver');
     let screen=()=>menu(); // the menu screen now showing, drawn again when progress arrives from another copy
     function redraw(){badge();if(mode!=='menu')return;const y=over.scrollTop;screen();over.scrollTop=y}
-    let wasTight=false,W=0,H=0,back=null,mode='menu',G=null,fx=[],last=0,raf=0;
+    let W=0,H=0,back=null,mode='menu',G=null,fx=[],last=0,raf=0;
 
     // ---------- Sound ----------
     let ac=null;
@@ -1501,7 +1540,7 @@
       setMode('play');hud();fit();input.focus({preventScroll:true});
       const r=$('gm').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('gm').scrollIntoView({block:'start'});
     }
-    function setMode(m){mode=m;document.body.classList.toggle('gm-playing',m!=='menu');$('gm').classList.toggle('home',m==='menu');if(m!=='menu')over.className='gm-over';last=0;if(!raf)raf=requestAnimationFrame(loop)}
+    function setMode(m){mode=m;document.body.classList.toggle('gm-playing',m!=='menu');$('gm').classList.toggle('home',m==='menu');$('gm').classList.toggle('still',m==='pause'||m==='end');if(m!=='menu')over.className='gm-over';last=0;if(!raf)raf=requestAnimationFrame(loop)}
     const left=()=>Object.values(G.need).reduce((a,b)=>a+b,0);
     function pick(){
       const on=new Set(G.ships.map(s=>s.tr)),all=Object.keys(G.need).filter(tr=>G.need[tr]>0&&!on.has(tr));
@@ -1739,13 +1778,14 @@
     }
     function scene(f){if(front!==f){front=f;back=null;fit()}} // the home screen frames the city higher up
     function fit(){
-      const st=$('gmStage'),vv=window.visualViewport,small=innerWidth<=620;
-      // On a phone the keyboard covers half the page, so size the sky to what is still visible.
-      const playing=small&&vv&&(mode==='play'||mode==='miss'),tight=!!playing&&vv.height<520;$('gm').classList.toggle('tight',tight);
-      st.style.height=playing?Math.max(120,Math.min(520,vv.height-(tight?$('gm').offsetHeight-st.offsetHeight+4:240)))+'px':'';
-      if(tight&&!wasTight)requestAnimationFrame(()=>$('gm').scrollIntoView({block:'start'}));wasTight=tight;
+      const st=$('gmStage'),vv=window.visualViewport,small=innerWidth<=620||innerHeight<500||(vv&&vv.height<500);
+      // On a phone the keyboard covers half the page: the sky fills what is left, and `tight` drops the extras.
+      $('gm').classList.toggle('tight',!!(small&&vv&&(mode==='play'||mode==='miss')&&vv.height<520));
       const r=st.getBoundingClientRect();if(!r.width)return;if(r.width!==W||r.height!==H||!back){W=r.width;H=r.height;paintBack();draw(performance.now())}
     }
+    // The page is as tall as what the phone shows above its keyboard, and stays put when the phone tries to scroll it.
+    const view=()=>{const v=window.visualViewport,r=document.documentElement.style;if(!v||Math.abs(v.scale-1)>.02)return;r.setProperty('--vvh',v.height+'px');r.setProperty('--vvt',v.offsetTop+'px')};
+    view();for(const e of ['resize','scroll'])window.visualViewport?.addEventListener(e,view);
     new ResizeObserver(fit).observe($('gmStage'));window.visualViewport?.addEventListener('resize',fit);
     new MutationObserver(()=>{if(shown()){fit();if(!raf)raf=requestAnimationFrame(loop)}else{pause();document.body.classList.remove('gm-playing')}}).observe($('page6'),{attributes:true,attributeFilter:['class']});
     new MutationObserver(()=>{if($('help').open)pause()}).observe($('help'),{attributes:true,attributeFilter:['open']});
