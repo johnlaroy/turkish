@@ -3,7 +3,7 @@
 A free, browser-based tool for learning Turkish verbs. Play it at **https://johnlaroy.github.io/turkish/**
 
 - **Verb Blaster:** type each falling verb in Turkish before it lands on Istanbul. 64 verbs, three levels, and stars and a trophy to earn on each verb.
-- **Six study pages:** pronunciation, a phrase builder, pronouns and endings, flashcards, helpful phrases, and more verb forms.
+- **Language Tips:** six short pages on pronunciation, building phrases, pronouns and endings, flashcards, everyday phrases, and more verb forms.
 
 There are no accounts, ads or tracking. Progress is saved only in your own browser, so clearing your browser data resets it.
 
