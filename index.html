@@ -257,6 +257,7 @@
     @media (max-width:620px){.nav .game,.nav .tips{padding:3px 6px 3px 5px;gap:7px}.nav .game b,.nav .tips b{font-size:15px;white-space:nowrap}.nav .game svg{width:32px;height:32px}.nav .tips-tile{width:30px;height:30px}}
       /* ---------- The website's own additions: phones ---------- */
     #pSet{border-radius:24px}
+    .page.active{grid-auto-rows:max-content} /* in a fixed-height page, cards that scroll sideways would otherwise be squashed */
     .nav .study{overscroll-behavior-x:contain}
     /* Phones and very short windows also fit the screen: only a long page or menu scrolls, inside its own area. */
     @media (max-width:620px),(max-height:499px){
