@@ -238,7 +238,7 @@
     @media (min-width:621px) and (min-height:500px){
       body{height:100dvh;overflow:hidden}.shell{max-width:none;height:100%;padding:0;display:flex;flex-direction:column;--side:max(16px,calc((100% - 1328px)/2))}
       .appbar{position:static;flex:none;margin:0;padding-left:var(--side);padding-right:var(--side)}
-      main{flex:1;min-height:0}.page.active{height:100%;overflow-y:auto;align-content:start;padding:16px var(--side) 24px}
+      main{flex:1;min-height:0}.page.active{height:100%;overflow-y:auto;align-content:start;grid-auto-rows:max-content;padding:16px var(--side) 24px}
       #page6.active{overflow:hidden;display:block;padding:12px var(--side)}.gm{height:100%;display:flex;flex-direction:column}.gm .gm-stage,.gm.home .gm-stage{flex:1;height:auto;min-height:0}.gm.home .gm-over{position:absolute;min-height:0}.gm-console{flex:none}
       .gm-over{place-items:safe center}.gm-over.front{place-items:stretch}
     }
@@ -274,6 +274,18 @@
     .gm.tight .gm-console{padding:6px 10px 8px}.gm.tight .gm-pace{display:none}.gm.tight .gm-top{gap:4px;margin-bottom:6px}.gm.tight .gm-say{font-size:14px;line-height:1.35;min-height:1.35em}.gm.tight .gm-entry input,.gm.tight .gm-entry .red{height:46px;min-height:46px}.gm.tight .gm-keys button{min-height:40px}
     .gm.tight .gm-tips{gap:0 12px;margin-bottom:5px;padding:4px 10px;font-size:13px;line-height:1.35}.gm.tight .gm-tips small{display:none}
     .gm.tight .gm-over{padding:8px 10px}.gm.tight .gm-card{gap:4px}.gm.tight .gm-card>p:first-child{display:none}.gm.tight .gm-tr.big{font-size:1.8rem}
+  
+    /* ---------- The website's own addition: feedback ---------- */
+    .fb-open{display:inline-flex;align-items:center;gap:var(--space-2)}.fb-open svg{width:20px;height:20px;flex:none}
+    dialog.fb{width:min(520px,calc(100vw - 2rem))}.fb .help-head{background:var(--fb)}.fb form,.fb-done{padding:var(--space-5) var(--space-6);display:grid;gap:var(--space-4)}
+    .fb textarea{width:100%;min-height:130px;resize:vertical;padding:var(--space-3);border-radius:var(--radius-lg);border:1px solid color-mix(in oklab,var(--color-text) 25%,transparent);background:var(--color-surface-2);color:inherit;font:inherit;font-size:max(16px,1em)}.fb-err{color:var(--color-secondary);font-weight:700;font-size:var(--text-sm)}
+    .fb .go{min-height:48px;padding:0 var(--space-6);border-radius:var(--radius-full);background:var(--fb);color:#fff;font-weight:700}.fb .go:disabled{opacity:.6}.fb-done h3{font-family:var(--font-display);font-size:var(--text-xl)}.fb [hidden]{display:none}
+    .help-btn{white-space:nowrap}@media (max-width:430px){.appbar .help-btn:not(.fb-open){padding:0 12px}}
+    @media (max-width:1100px){.fb-open span{display:none}.appbar .fb-open{width:44px;padding:0;justify-content:center;flex:none}}
+    /* The smallest phones have no room for the app's icon next to the buttons. */
+    @media (max-width:380px){.logo .app-icon{display:none}.appbar .actions{gap:5px}.appbar .fb-open{width:40px}}
+    /* On a phone it sits at the top, above the keyboard. */
+    @media (max-width:620px),(max-height:499px){dialog.fb{margin:calc(var(--vvt,0px) + 8px) auto auto;width:calc(100vw - 16px);max-height:calc(var(--vvh,100dvh) - 16px)}.fb .help-head{padding:var(--space-2) var(--space-4)}.fb form,.fb-done{padding:var(--space-4);gap:var(--space-3)}.fb textarea{min-height:84px}}
   </style>
 </head>
 <body>
@@ -281,7 +293,7 @@
     <div class="appbar">
     <header class="header">
       <div class="logo"><img class="app-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23E30A17%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2232%22%20r%3D%2212%22%20fill%3D%22%23E30A17%22/%3E%3Cpolygon%20points%3D%2237.30%2C32.00%2042.15%2C30.30%2042.28%2C25.15%2045.40%2C29.24%2050.32%2C27.77%2047.40%2C32.00%2050.32%2C36.23%2045.40%2C34.76%2042.28%2C38.85%2042.15%2C33.70%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" /><div class="title"><h1>Türkçe</h1></div></div>
-      <div class="actions"><button class="help-btn" id="helpOpen">How to use</button><button class="theme-toggle" data-theme-toggle aria-label="Switch light or dark theme">◐</button></div>
+      <div class="actions"><button class="help-btn fb-open" id="fbOpen" aria-label="Send feedback" title="Send feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>Feedback</span></button><button class="help-btn" id="helpOpen">How to use</button><button class="theme-toggle" data-theme-toggle aria-label="Switch light or dark theme">◐</button></div>
     </header>
     <nav class="nav" aria-label="Page navigation"><button class="game active" data-page="page6"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v5" stroke="#f3c667" stroke-width="2" stroke-linecap="round"/><path d="M13 22C13 5 35 5 35 22Z" fill="#8fe6e0"/><ellipse cx="24" cy="18" rx="7" ry="8" fill="#2f8f6a"/><circle cx="21.2" cy="15.5" r="2.5" fill="#fff"/><circle cx="26.8" cy="15.5" r="2.5" fill="#fff"/><circle cx="21.6" cy="16" r="1.2" fill="#0b2540"/><circle cx="26.4" cy="16" r="1.2" fill="#0b2540"/><ellipse cx="24" cy="24.5" rx="21" ry="7" fill="#d3213a" stroke="#f3c667" stroke-width="2"/><g fill="#f3c667"><circle cx="10" cy="24.5" r="1.9"/><circle cx="17" cy="26.5" r="1.9"/><circle cx="24" cy="27.2" r="1.9"/><circle cx="31" cy="26.5" r="1.9"/><circle cx="38" cy="24.5" r="1.9"/></g><path d="M24 46C15 45 16 38 17 34q4 2 4.500 4Q22 35 24 32.500 26 35 26.500 38 27 36 31 34c1 4 2 11-7 12Z" fill="#ff8a6b" stroke="#fff3dc" stroke-width="1"/></svg><span><b>Verb Blaster</b><small id="navStars">Play</small></span></button><button class="tips" id="navTips"><i class="tips-tile" aria-hidden="true">ğ</i><span><b>Language Tips</b><small>How Turkish works</small></span></button><div class="study"><button data-page="page7"><span class="k">1</span>Pronunciation</button><button data-page="page1"><span class="k">2</span>Phrase Builder</button><button data-page="page2"><span class="k">3</span>Pronouns and Endings</button><button data-page="page3"><span class="k">4</span>Flashcards</button><button data-page="page4"><span class="k">5</span>Phrases</button><button data-page="page5"><span class="k">6</span>More Verb Forms</button></div></nav>
     </div>
@@ -1812,5 +1824,37 @@
     window.trGame={state:()=>({mode,...(G&&{ships:G.ships,score:G.score,shields:G.shields,left:left(),streak:G.streak})}),levels:LEVELS,sets:SETS,items:ITEMS,verbs:V,plan,progress,save:()=>save}; // for testing
   })();
   </script>
+  <dialog class="help fb" id="fb" aria-labelledby="fbTitle" style="--fb:var(--tr-red)">
+    <div class="help-head"><h2 id="fbTitle">Feedback</h2><button type="button" id="fbClose" aria-label="Close feedback">×</button></div>
+    <form id="fbForm">
+      <textarea name="message" required maxlength="2000" aria-label="Your feedback" placeholder="What should change?"></textarea>
+      <p class="fb-err" id="fbErr" role="alert" hidden></p>
+      <button class="go" id="fbSend">Send</button>
+    </form>
+    <div class="fb-done" id="fbDone" hidden><h3 tabindex="-1">Thank you!</h3><button type="button" class="go" id="fbBack">Back to Turkish</button></div>
+  </dialog>
+<script>
+  // ---------- Feedback: one box, sent to a private Google Form ----------
+  {
+    const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdieF-HRd80Q8dVxFbioo4dWjWlfLKU-m7Gj85v2rLHc6FWqw/formResponse',FIELD='entry.441781343',$=id=>document.getElementById(id),dlg=$('fb'),form=$('fbForm'),err=$('fbErr'),send=$('fbSend');
+    const say=t=>{err.textContent=t;err.hidden=!t};
+    $('fbOpen').onclick=()=>{$('gmPause')?.click();form.hidden=false;$('fbDone').hidden=true;say('');dlg.showModal();form.message.focus()};
+    $('fbClose').onclick=$('fbBack').onclick=()=>dlg.close();
+    dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+    dlg.addEventListener('keydown',e=>e.stopPropagation()); // the page's shortcuts stay off in here
+    form.onsubmit=async e=>{
+      e.preventDefault();const text=form.message.value.trim();if(!text){say('Write a few words first.');form.message.focus();return}
+      if(!FORM){say('This is a preview, so nothing was sent.');return}
+      // The site and page are added to the message, so there is nothing else to fill in.
+      const at=document.querySelector('.nav [data-page].active'),where=['Turkish',(at?.querySelector('b')||at)?.textContent.replace(/^\d/,'').trim(),document.querySelector('[data-region-set][aria-pressed="true"]')?.getAttribute('aria-label')].filter(Boolean).join(', ');
+      const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);send.disabled=true;send.textContent='Sending…';say('');
+      try{ // Google doesn't let the page read its answer, so only a failed connection shows as an error.
+        await fetch(FORM,{method:'POST',mode:'no-cors',signal:stop.signal,body:new URLSearchParams({[FIELD]:`${text}\n[${where}]`})});
+        form.reset();form.hidden=true;$('fbDone').hidden=false;$('fbDone').querySelector('h3').focus();
+      }catch(x){say("It didn't send. Your words are still here, so please try again in a moment.")}
+      clearTimeout(timer);send.disabled=false;send.textContent='Send';
+    };
+  }
+</script>
 </body>
 </html>

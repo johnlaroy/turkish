@@ -7,6 +7,8 @@ A free, browser-based tool for learning Turkish verbs. Play it at **https://john
 
 There are no accounts, ads or tracking. Progress is saved only in your own browser, so clearing your browser data resets it.
 
+The Feedback button sends what you write, and the page you were on, privately to the maker of this site through a Google Form. Nothing else is sent.
+
 ## How it works
 
 Everything is in `index.html`, with fonts and icons in `assets/`. There is nothing to install or build: open `index.html` in a browser.
