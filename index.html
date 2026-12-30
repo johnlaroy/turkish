@@ -9,7 +9,23 @@
   <meta property="og:type" content="website" /><meta property="og:url" content="https://johnlaroy.github.io/turkish/" />
   <meta property="og:title" content="Türkçe: learn Turkish verbs with Verb Blaster" /><meta property="og:description" content="A free Turkish verb game: type each verb before it lands on Istanbul. Plus Language Tips, six short pages on how Turkish works." />
   <meta property="og:image" content="https://johnlaroy.github.io/turkish/assets/share.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Türkçe" />
+  <script>
+  {
+    // Home-screen icon. An iPhone icon opens the address it was added from, which is how progress gets there (see trHome below), but only if the page
+    // names no manifest, because a manifest's start_url would win. So the manifest is added everywhere except on iPhones.
+    const ios=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,H=window.trHome={ios,app,android:/Android/.test(navigator.userAgent),offer:null,moved:''};
+    if(!ios){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+    // Android browsers that can install with one tap say so here.
+    if(H.android)addEventListener('beforeinstallprompt',e=>{e.preventDefault();H.offer=e;dispatchEvent(new Event('tr-offer'))});
+    // First opening of an iPhone icon: what the browser handed over, in the address or, failing that, in a copied cookie.
+    if(ios&&app){
+      const q=new URLSearchParams(location.hash.slice(1)),c=document.cookie.match(/(?:^|; )tr-move=([^;]*)/),p=q.get('save')?q:c?new URLSearchParams(decodeURIComponent(c[1])):null;
+      try{if(p&&!localStorage.getItem('tr-moved')){H.moved=p.get('save');localStorage.setItem('tr-seen-help','1');for(const k of ['tr-keyboard','tr-theme'])if(p.get(k)&&!localStorage.getItem(k))localStorage.setItem(k,p.get(k))}}catch(e){}
+      if(q.get('save'))history.replaceState(null,'',location.pathname);
+    }
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23E30A17%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2232%22%20r%3D%2215%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2232%22%20r%3D%2212%22%20fill%3D%22%23E30A17%22/%3E%3Cpolygon%20points%3D%2237.30%2C32.00%2042.15%2C30.30%2042.28%2C25.15%2045.40%2C29.24%2050.32%2C27.77%2047.40%2C32.00%2050.32%2C36.23%2045.40%2C34.76%2042.28%2C38.85%2042.15%2C33.70%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="assets/icon-180.png" />
   <meta name="theme-color" content="#E30A17" />
@@ -302,6 +318,16 @@
     @media (max-width:380px){.logo .app-icon{display:none}.appbar .actions{gap:5px}.appbar .fb-open{width:40px}}
     /* On a phone it sits at the top, above the keyboard. */
     @media (max-width:620px),(max-height:499px){dialog.fb{margin:calc(var(--vvt,0px) + 8px) auto auto;width:calc(100vw - 16px);max-height:calc(var(--vvh,100dvh) - 16px)}.fb .help-head{padding:var(--space-2) var(--space-4)}.fb form,.fb-done{padding:var(--space-4);gap:var(--space-3)}.fb textarea{min-height:84px}}
+      /* ---------- The website's own addition: the home-screen icon ---------- */
+    .gm-homebar{display:flex;align-items:center;border-radius:14px;background:#fff6d8;color:#0b2540}.gm-homebar button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 0 8px 10px;text-align:left;color:inherit}.gm-homebar img{width:34px;height:34px;border-radius:8px;flex:none}
+    .gm-homebar b,.gm-homebar small{display:block;line-height:1.25}.gm-homebar b{font-size:15px}.gm-homebar small{font-size:13px}.gm-homebar button:last-child{flex:none;width:44px;min-height:44px;font-size:22px;color:inherit}
+    .home-body{padding:var(--space-4) var(--space-5) var(--space-5);display:grid;gap:var(--space-4)}.home-body ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:n}.home-body li{counter-increment:n;display:flex;gap:12px;font-size:17px;line-height:1.4}.home-body li::before{content:counter(n);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tr-red);color:#fff;font-weight:700}.home-body li>div{padding-top:3px}
+    .home-body small{display:block;margin-top:3px;font-size:14.5px;opacity:.8}.home-body .ic{display:inline-block;width:1.6em;height:1.6em;padding:3px;margin:0 2px;vertical-align:-.45em;border-radius:7px;background:color-mix(in oklab,var(--color-text) 11%,transparent)}
+    .home-body .go{min-height:48px;padding:0 var(--space-6);border-radius:var(--radius-full);background:var(--tr-red);color:#fff;font-weight:700}.home-body li .go{display:block;margin-top:8px}.home-body li input{width:100%;margin-top:8px;padding:10px;font-size:16px}
+    .home-link{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:var(--radius-lg);background:#fff6d8;color:#0b2540;text-align:left}.home-link img{width:34px;height:34px;border-radius:8px}
+    .home-toast{position:fixed;z-index:60;left:50%;top:14px;transform:translateX(-50%);padding:10px 18px;border-radius:99px;background:#0b2540;color:#fff;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0006}
+    /* At the top, so the browser's own menus and buttons, mostly at the bottom, don't hide the steps. */
+    dialog.homehelp{margin:8px auto auto;width:min(480px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}.homehelp .help-head{padding:var(--space-2) var(--space-4)}.homehelp .help-head h2{font-size:1.25rem}
   </style>
 </head>
 <body>
@@ -1858,7 +1884,7 @@
           <button class="gm-play" id="gmMain">${star(LEVELS[at].wins.at(-1),true,38)}<span><b>${on.length?`Play level ${at+1}`:'Choose verbs'}</b><small>${on.length?`with your ${many(on.length,'verb')}`:'to start playing'}</small></span></button></div>
         <div class="gm-case"><h3>Your trophy case</h3>${AWARDS.map(k=>`<div>${star(k,count(k)>0,38)}<span><b>${TIER[k].name}</b><small>${TIER[k].rule}</small></span><strong>${count(k)}<small> of ${ORDER.length} verbs</small></strong></div>`).join('')}</div></div>
         <div class="gm-tiles">${LEVELS.map((L,i)=>`<button data-gl="${i}" ${i===at?'aria-current="true"':''} class="${L.wins.every(k=>count(k)===ORDER.length)?'full':''}"><small>Level ${i+1}</small><b>${L.name}</b><span class="vs">${L.text}</span><span class="st">${L.wins.map(k=>`<span>${star(k,count(k,on)>0,k==='legendary'?34:30)}<small>${count(k,on)} of ${on.length}</small></span>`).join('')}</span><small class="best">${save.best[L.id]?`Best ${save.best[L.id].toLocaleString('en')}`:'No best score yet'}${save.best[L.id+'e']?` · Endless ${save.best[L.id+'e'].toLocaleString('en')}`:''}</small></button>`).join('')}
-          <button id="gmVerbs" class="pickt"><small>Verbs and stars</small><b>${on.length} of ${ORDER.length} chosen</b><span class="vs">See the stars on every verb, and add more, four at a time.</span><span class="cta">Choose verbs</span></button></div></div>`;
+          <button id="gmVerbs" class="pickt"><small>Verbs and stars</small><b>${on.length} of ${ORDER.length} chosen</b><span class="vs">See the stars on every verb, and add more, four at a time.</span><span class="cta">Choose verbs</span></button></div>${homeBar()}</div>`;
       over.hidden=false;over.scrollTop=0;say('');if(shown())scrollTo({top:0});over.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>brief(+b.dataset.gl));
       $('gmMain').onclick=()=>on.length?brief(at):choose(at);$('gmVerbs').onclick=()=>choose();
     }
@@ -1949,6 +1975,74 @@
         if(!kb||!typing()||!shown()||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('button,dialog'))return;
         const k=e.key==='Enter'?'fire':e.key==='Backspace'?'del':/^\p{L}$|^ $/u.test(e.key)?e.key:'';if(k){e.preventDefault();e.stopImmediatePropagation();typeKey(k)} // before the page's own shortcuts, such as L for Language Tips
       },true);
+    }
+    // ---------- The website's own help for putting it on a phone's home screen ----------
+    const homeOffered=()=>(trHome.ios||trHome.android)&&!trHome.app;
+    // The strip on the game's front page, until it is closed or the icon is added.
+    function homeBar(){return homeOffered()&&!local('tr-home-done')?`<div class="gm-homebar"><button type="button" id="gmHome"><img src="assets/icon-180.png" alt=""><span><b>Put Türkçe on your home screen</b><small>Open it like an app, with one tap.</small></span></button><button type="button" id="gmHomeNo" aria-label="Hide this">×</button></div>`:''}
+    const homeDone=()=>{try{localStorage.setItem('tr-home-done','1')}catch(e){}if(mode==='menu'&&screen===menu)menu()};
+    {
+      const UA=navigator.userAgent,pic=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const SHARE=pic('<path d="M8 10H6v11h12V10h-2M12 15V3M8.5 6.5 12 3l3.5 3.5"/>'),PLUS=pic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),LINES=pic('<path d="M4 7h16M4 12h16M4 17h10"/>'),DOTS=pic('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'),DOTSV=pic('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.5"/>');
+      const inApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Pinterest|GSA\//.test(UA)||(trHome.ios?!/Safari\//.test(UA):/; wv\)/.test(UA));
+      const safari=trHome.ios&&/Version\/(\d+)/.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|Ddg\/|Brave|YaBrowser/.test(UA)?+UA.match(/Version\/(\d+)/)[1]:0;
+      const step=(b,small='')=>`<li><div>${b}${small?`<small>${small}</small>`:''}</div></li>`;
+      function steps(){
+        if(inApp)return step(`Tap <b>Copy the address</b>.<button type="button" class="go" id="homeCopy">Copy the address</button>`)+step(`Open <b>${trHome.ios?'Safari':'Chrome'}</b> and paste it at the top.`)+step('Tap <b>Put Türkçe on your home screen</b> there.');
+        if(trHome.ios){
+          const first=safari>=26?step(`Tap ${safari>=27?LINES:DOTS} beside the web address, then tap <b>Share</b> ${SHARE}`,`See ${SHARE} on the bar already? Tap that instead.`)
+            :safari?step(`Tap ${SHARE} at the bottom of the screen.`,'Don’t see it? Scroll up a little and the bar comes back.')
+            :/CriOS/.test(UA)?step(`Tap ${SHARE} to the right of the web address.`)
+            :step(`Open the browser’s menu, then tap <b>Share</b> ${SHARE}`);
+          return first+step(`Tap <b>Add to Home Screen</b> ${PLUS}`,'Don’t see it? Tap <b>View More</b> or scroll down.')
+            +step('Tap <b>Add</b> in the top corner.','If you see <b>Open as Web App</b>, leave it on.')
+            +step('Go to your home screen and tap the red <b>Türkçe</b> icon.','Your verbs and stars come along. Play there from now on, because the icon saves its own stars.');
+        }
+        if(trHome.offer)return '';
+        const menuStep=/SamsungBrowser/.test(UA)?step(`Tap ${LINES} at the bottom of the screen.`)+step('Tap <b>Add page to</b>, then <b>Home screen</b>.')
+          :/Firefox/.test(UA)?step(`Tap ${DOTSV} beside the web address.`)+step('Tap <b>Add app to Home screen</b>.','It may just say <b>Add to Home screen</b> or <b>Install</b>.')
+          :step(`Tap ${DOTSV} in the top corner.`)+step('Tap <b>Add to Home screen</b>.','It may say <b>Install app</b> or <b>Install and create shortcut</b>.');
+        return menuStep+step('Tap <b>Install</b> or <b>Add</b>.')+step('Go to your home screen and tap the red <b>Türkçe</b> icon.','Your verbs and stars will be there.');
+      }
+      const d=document.createElement('dialog');d.className='help homehelp';d.setAttribute('aria-labelledby','homeTitle');document.body.append(d);
+      const bare=location.pathname+location.search;
+      const draw=()=>{
+        const one=trHome.android&&trHome.offer&&!inApp;
+        d.innerHTML=`<div class="help-head"><img src="assets/icon-180.png" alt=""><h2 id="homeTitle">${inApp?'Open this in your browser first':'Put it on your home screen'}</h2><button type="button" id="homeX" aria-label="Close">×</button></div>
+          <div class="home-body">${one?'<p>Türkçe gets its own icon and opens like an app. Your verbs and stars will be there.</p><button type="button" class="go" id="homeAdd">Add the icon</button>':`<ol>${steps()}</ol>${inApp?'':'<button type="button" class="go" id="homeOk">Done, I have the icon</button>'}`}</div>`;
+        d.querySelector('#homeX').onclick=()=>d.close();
+        const on=(id,f)=>{const b=d.querySelector(id);if(b)b.onclick=f};
+        on('#homeOk',()=>{d.close();homeDone()});
+        on('#homeCopy',async e=>{const b=e.currentTarget,u=location.origin+bare;try{await navigator.clipboard.writeText(u);b.textContent='Copied'}catch(x){b.outerHTML=`<input readonly value="${u}" aria-label="The address" onfocus="this.select()">`}});
+        on('#homeAdd',async()=>{const o=trHome.offer;trHome.offer=null;try{await o.prompt();const r=await o.userChoice;if(r.outcome==='accepted'){d.close();homeDone();return}}catch(x){}draw()});
+      };
+      // iPhones: the icon opens the address showing when it is added, so while the steps are open the address carries the progress. A cookie, which
+      // Safari copies to the icon, is the spare. The part after # never leaves the phone; the cookie holds game progress only, and lasts a day.
+      const b64=a=>{let s='';for(const c of a)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},un64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+      const through=async(a,S)=>new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+      async function carry(){
+        const got=Object.fromEntries(Object.entries(save.got).map(([v,g])=>[v,Object.fromEntries(Object.entries(g).map(([f,n])=>[f,Math.min(3,n)]))])); // three right answers are all a star asks for, and small numbers keep the address short
+        const raw=new TextEncoder().encode(JSON.stringify({...save,got})),q=new URLSearchParams();
+        q.set('save',window.CompressionStream?'z'+b64(await through(raw,CompressionStream)):'r'+b64(raw));for(const k of ['tr-keyboard','tr-theme'])if(local(k))q.set(k,local(k));
+        if(!d.open)return;document.querySelector('link[rel=canonical]')?.remove(); // browsers share the canonical address when there is one
+        history.replaceState(null,'',bare+'#'+q);const c=encodeURIComponent(q);if(c.length<3800)document.cookie=`tr-move=${c}; max-age=86400; path=${location.pathname}; secure; samesite=strict`;
+      }
+      d.addEventListener('close',()=>{if(trHome.ios)history.replaceState(null,'',bare)});
+      addEventListener('tr-offer',()=>{if(d.open)draw()});addEventListener('appinstalled',()=>{if(d.open)d.close();homeDone()});
+      window.trHome.show=()=>{draw();if(!d.open)d.showModal();if(trHome.ios&&!inApp)carry()};
+      over.addEventListener('click',e=>{if(e.target.closest('#gmHome'))trHome.show();else if(e.target.closest('#gmHomeNo'))homeDone()});
+      // The guide has it too, for whoever closed the strip.
+      if(homeOffered()){const b=document.createElement('button');b.type='button';b.className='home-link';b.innerHTML='<img src="assets/icon-180.png" alt=""><b>Put Türkçe on your home screen</b>';b.onclick=()=>{$('help').close();trHome.show()};document.querySelector('#help .help-body').append(b)}
+      // First opening from an iPhone icon: take in what came along. Merged like any other copy, so nothing can be lost.
+      if(trHome.moved)(async()=>{
+        try{
+          const m=trHome.moved,a=un64(m.slice(1)),o=read(new TextDecoder().decode(m[0]==='z'?await through(a,DecompressionStream):a));
+          for(let i=0;!ready&&i<60;i++)await new Promise(r=>setTimeout(r,50));
+          if(o){if(absorb(o))store();useKb();redraw();localStorage.setItem('tr-moved','1');document.cookie=`tr-move=; max-age=0; path=${location.pathname}; secure; samesite=strict`;
+            if(stamp(o)){const t=document.createElement('div');t.className='home-toast';t.setAttribute('role','status');t.textContent='Your verbs and stars are here.';document.body.append(t);setTimeout(()=>t.remove(),5000)}}
+        }catch(e){}
+      })();
+      if(trHome.app)navigator.storage?.persist?.().catch(()=>{});
     }
     menu();fit();
     window.trGame={state:()=>({mode,...(G&&{ships:G.ships,score:G.score,shields:G.shields,left:left(),streak:G.streak})}),levels:LEVELS,sets:SETS,items:ITEMS,verbs:V,plan,progress,save:()=>save,tip:(it,t)=>{const m=nearMiss(it,t);return m&&{n:m.n,text:nearTip(it,m)}}}; // for testing
