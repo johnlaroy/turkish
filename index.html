@@ -271,10 +271,15 @@
       .gm-tiles{gap:8px}.gm-tiles button{padding:9px 10px}.gm-tiles b{font-size:17px}.gm-tiles .vs,.gm-tiles .best{display:none}.gm-tiles .st{min-height:32px;margin-top:auto}.gm-tiles .cta{margin-top:auto;padding:5px 12px}
     }
     @media (max-width:360px){.gm-hud{flex-wrap:nowrap;gap:2px 8px;font-size:13px}#gmShields i{width:16px;height:16px;margin-left:2px}#gmStreak{display:none}}
-    /* The phone's keyboard is open: keep the sky, the letters and the answer box on screen, and drop the rest. */
-    .gm.tight .gm-console{padding:6px 10px 8px}.gm.tight .gm-pace{display:none}.gm.tight .gm-top{gap:4px;margin-bottom:6px}.gm.tight .gm-say{font-size:14px;line-height:1.35;min-height:1.35em}.gm.tight .gm-entry input,.gm.tight .gm-entry .red{height:46px;min-height:46px}.gm.tight .gm-keys button{min-height:40px}
-    .gm.tight .gm-tips{gap:0 12px;margin-bottom:5px;padding:4px 10px;font-size:13px;line-height:1.35}.gm.tight .gm-tips small{display:none}
-    .gm.tight .gm-over{padding:8px 10px}.gm.tight .gm-card{gap:4px}.gm.tight .gm-card>p:first-child{display:none}.gm.tight .gm-tr.big{font-size:1.8rem}
+    /* While playing on a phone the game runs edge to edge, and the strip behind the browser's own keyboard buttons matches it. */
+    @media (max-width:620px),(max-height:499px){html:has(body.gm-playing),body.gm-playing{background:#0b2540}body.gm-playing #page6.active{padding:0}body.gm-playing .gm{border-radius:0;box-shadow:none}}
+    /* The phone's keyboard is open: the sky gets every pixel the letters and the answer box don't need. Messages sit on the sky's bottom edge. */
+    .gm.tight .gm-console{position:relative;padding:6px 8px;border-top:none}.gm.tight .gm-pace{display:none}.gm.tight .gm-top{margin-bottom:6px}.gm.tight .gm-keys{gap:5px}.gm.tight .gm-keys button{min-height:36px}
+    .gm.tight .gm-say{position:absolute;z-index:3;left:0;right:0;bottom:100%;margin:0;padding:3px 10px;min-height:26px;font-size:14px;line-height:20px;background:#0b2540f0;border-top:2px solid #f3c667}
+    .gm.tight .gm-entry{gap:6px}.gm.tight .gm-entry input,.gm.tight .gm-entry .red{height:42px;min-height:42px}.gm.tight .gm-entry input{padding:0 14px;font-size:20px}.gm.tight .gm-entry input:focus{outline-width:2px;outline-offset:0}.gm.tight .gm-entry .red{padding:0 20px}
+    .gm.tight .gm-hud{flex-wrap:nowrap;gap:0 14px;padding:3px 8px 10px}.gm.tight .gm-hud button{position:relative;min-height:32px;padding:0 12px;font-size:13px}.gm.tight .gm-hud button::after{content:'';position:absolute;inset:-6px -8px}.gm.tight #gmShields{font-size:0}.gm.tight #gmStreak{white-space:nowrap}
+    .gm.tight .gm-tips{gap:0 10px;margin-bottom:5px;padding:2px 8px;font-size:12.5px;line-height:1.35}.gm.tight .gm-tips small{display:none}
+    .gm.tight .gm-over{padding:8px 10px 34px}.gm.tight .gm-card{gap:4px}.gm.tight .gm-card>p:first-child{display:none}.gm.tight .gm-tr.big{font-size:1.8rem}
     @media (max-width:360px){.nav .game b,.nav .tips b{font-size:13px}.nav .game small,.nav .tips small{font-size:11px}.nav .game svg,.nav .tips-tile{width:26px;height:26px}}
   
     /* ---------- The website's own addition: feedback ---------- */
@@ -1291,7 +1296,7 @@
     const cv=$('gmCanvas'),cx=cv.getContext('2d'),input=$('gmInput'),over=$('gmOver');
     let screen=()=>menu(); // the menu screen now showing, drawn again when progress arrives from another copy
     function redraw(){badge();if(mode!=='menu')return;const y=over.scrollTop;screen();over.scrollTop=y}
-    let W=0,H=0,back=null,mode='menu',G=null,fx=[],last=0,raf=0;
+    let tight=false,W=0,H=0,back=null,mode='menu',G=null,fx=[],last=0,raf=0;
 
     // ---------- Sound ----------
     let ac=null;
@@ -1308,7 +1313,8 @@
     const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
     const R=Array.from({length:400},()=>rnd());
     const GOLD='#f3c667',INK='#0b2540',COBALT='#1d4f9e',TURQ='#1f9fa6',CORAL='#d63a2a',GLAZE='#f7f3e8';
-    const bandH=()=>Math.max(38,Math.min(64,H*.105));
+    const slim=()=>!front&&(W<520||tight); // a phone, or any window with a phone keyboard open
+    const bandH=()=>tight?31:Math.max(38,Math.min(64,H*.105));
     let front=false;const lift=()=>front&&W>1000?H*.2:0;
     const groundY=()=>H-bandH()-10;            // where ships land
     const sc=()=>Math.max(.42,Math.min(front?.98:1.25,H/600)); // size of the city
@@ -1462,19 +1468,19 @@
       cx.strokeStyle='#fff6e2';cx.lineCap='round';for(let i=0;i<5;i++){const x=((R[i+40]*W+T/(38+i*6))%(W+60))-30,y=y0-S*(205-i*17)+Math.sin(T/700+i*2)*6,f=Math.sin(T/170+i*2)*3.2,q=(5+i%3*1.6)*Math.max(.7,S);cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x-q,y-f);cx.quadraticCurveTo(x-q*.4,y-3,x,y);cx.quadraticCurveTo(x+q*.4,y-3,x+q,y-f);cx.stroke()}
     }
     const lanes=()=>Math.max(2,Math.min(5,Math.floor(W/(G&&G.conj?270:200))));
-    const fontPx=()=>W<520?17:21;
+    const fontPx=()=>slim()?19:W<520?17:21,shipScale=()=>slim()?.8:1; // the words end up about 15px high
     const DEMO=[['gelmek|base',.6,.36],['görmek|past|1sg',.655,.15]];
     function shipPos(s){
       const px=fontPx(),it=s.it,lines=[[it.main,px,INK]];
       if(it.tag)lines.push([it.tag,Math.round(px*.72),'#3d5672']);if(s.teach)lines.push([it.word,px,'#b80812']);
-      const w=34+Math.max(...lines.map(([t,z])=>{cx.font=`700 ${z}px Manrope,system-ui,sans-serif`;return cx.measureText(t).width})),h=20+lines.reduce((a,l)=>a+l[1]+4,-4);
-      if(s.at)return {x:s.at[0]*W,y:s.at[1]*H,w,h,lines};
-      const x=Math.max(w/2+6,Math.min(W-w/2-6,(s.lane+.5)/lanes()*W)),top=H>450?h/2+92:Math.max(72,h/2+42),y=top+s.p*(groundY()-top-10);
-      return {x,y,w,h,lines};
+      const k=shipScale(),w=(slim()?24:34)+Math.max(...lines.map(([t,z])=>{cx.font=`700 ${z}px Manrope,system-ui,sans-serif`;return cx.measureText(t).width})),h=20+lines.reduce((a,l)=>a+l[1]+4,-4);
+      if(s.at)return {x:s.at[0]*W,y:s.at[1]*H,w,h,k,lines};
+      const x=Math.max(w*k/2+6,Math.min(W-w*k/2-6,(s.lane+.5)/lanes()*W)),top=tight?36+(h/2+22)*k:H>450?h/2+92:Math.max(72,h/2+42),y=top+s.p*(groundY()-top-10);
+      return {x,y,w,h,k,lines};
     }
     function drawShip(s,t){
-      const {x,y,w,h,lines}=shipPos(s),warn=s.p>.68,bob=calm.matches?0:Math.sin(t/300+s.lane)*2,c=cx,q=Math.max(40,Math.min(w*.47,66)),d=-h/2-4;
-      c.save();c.translate(x,y+bob);
+      const {x,y,w,h,k,lines}=shipPos(s),warn=s.p>.68,bob=calm.matches?0:Math.sin(t/300+s.lane)*2,c=cx,q=Math.max(40,Math.min(w*.47,66)),d=-h/2-4;
+      c.save();c.translate(x,y+bob);c.scale(k,k);
       // cockpit: a mosaic glass lamp with its pilot
       c.beginPath();c.ellipse(0,d-3,20,25,0,Math.PI,0);c.closePath();c.fillStyle=lin(c,-19,d-23,19,d,'#e8fffb','#6fd3cf','#1f7f94');c.fill();
       c.fillStyle='#2f8f6a';c.beginPath();c.ellipse(0,d-9,10,12,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-4,d-15,3.2,0,7);c.arc(4,d-15,3.2,0,7);c.fill();c.fillStyle=INK;c.beginPath();c.arc(-3.6,d-14.4,1.6,0,7);c.arc(3.6,d-14.4,1.6,0,7);c.fill();
@@ -1489,7 +1495,7 @@
       lines.forEach(([t,z,f])=>{c.font=`700 ${z}px Manrope,system-ui,sans-serif`;c.fillStyle=f;c.fillText(t,0,ly+z/2);ly+=z+4});
       c.restore();
     }
-    const gunScale=()=>W<520||H<360?.85:1.4;
+    const gunScale=()=>slim()?.58:W<520||H<360?.85:1.4;
     const muzzle=()=>{const a=G?G.aim||0:0,l=76*gunScale();return [W/2+Math.sin(a)*l,groundY()-4-Math.cos(a)*l]};
     const aimAt=(x,y)=>Math.max(-1.25,Math.min(1.25,Math.atan2(x-W/2,groundY()-4-y)));
     function drawGun(t){ // an İznik-glazed cannon that opens like a tulip
@@ -1829,7 +1835,7 @@
     function fit(){
       const st=$('gmStage'),vv=window.visualViewport,small=innerWidth<=620||innerHeight<500||(vv&&vv.height<500);
       // On a phone the keyboard covers half the page: the sky fills what is left, and `tight` drops the extras.
-      $('gm').classList.toggle('tight',!!(small&&vv&&(mode==='play'||mode==='miss')&&vv.height<520));
+      const now=!!(small&&vv&&(mode==='play'||mode==='miss')&&vv.height<520);if(now!==tight){tight=now;back=null;$('gm').classList.toggle('tight',tight)}
       const r=st.getBoundingClientRect();if(!r.width)return;if(r.width!==W||r.height!==H||!back){W=r.width;H=r.height;paintBack();draw(performance.now())}
     }
     // The page is as tall as what the phone shows above its keyboard, and stays put when the phone tries to scroll it.
