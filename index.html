@@ -1739,7 +1739,9 @@
       if(G.wait<=0&&G.ships.length<max)spawn();
       for(const s of G.ships){s.p+=dt/s.time;if(s.p>=1){land(s);break}}
     }
-    function say(html,cls=''){const e=$('gmSay');e.className='gm-say '+cls;e.innerHTML=html}
+    // A plain "no" about the last word goes away once the next word is begun, so it can't look like the answer to that one.
+    let stale=false;
+    function say(html,cls=''){stale=false;const e=$('gmSay');e.className='gm-say '+cls;e.innerHTML=html}
     function hud(){
       $('gmLevel').textContent=`Level ${G.n+1}: ${G.L.name}${G.L.endless?', endless':''}`;$('gmScore').textContent=`${G.score.toLocaleString('en')} points`;
       $('gmStreak').textContent=G.streak>1?`${G.streak} in a row${mult()>1?`, ×${mult()}`:''}`:'';
@@ -1763,10 +1765,11 @@
     function fire(){
       const typed=input.value.trim();if(!fold(typed)||(mode!=='play'&&mode!=='miss'))return;
       input.value='';input.focus({preventScroll:true});
-      const again=(msg)=>{input.value=typed;say(msg,'bad');sfx.bad()}; // leave the word there to be fixed, at no cost
+      const no=msg=>{say(msg,'bad');stale=true},again=msg=>{input.value=typed;say(msg,'bad');sfx.bad()}; // leave the word there to be fixed, at no cost
       if(mode==='miss'){
         const it=G.held.it;
-        if(!right(it,typed))return loosely(it,typed)?again(markHint(it,typed)):bySound(it,typed)?again(soundHint(it,typed)):say(`${(m=>m?nearTip(it,m):'Not quite.')(nearMiss(it,typed))} Type ${save.phonetic?say2(it):`<b>${it.word}</b>`}.`,'bad');
+        if(!right(it,typed))return loosely(it,typed)?again(markHint(it,typed)):bySound(it,typed)?again(soundHint(it,typed)):(m=>{
+          const type=`Type ${save.phonetic?say2(it):`<b>${it.word}</b>`}.`;m?again(`${nearTip(it,m)} ${type}`):no(`Not quite. ${type}`)})(nearMiss(it,typed));
         over.hidden=true;G.held=null;G.ships.forEach(s=>s.p=Math.max(0,s.p-.2));say('That’s it. It will come back soon.','good');return setMode('play');
       }
       const s=G.ships.find(o=>exactly(o.it,typed))||G.ships.find(o=>right(o.it,typed));if(s)return hit(s,typed);
@@ -1775,7 +1778,7 @@
       const it=known[fold(typed)]||Object.values(ITEMS).find(i=>bySound(i,typed));
       if(!it){const c=G.ships.map(o=>({o,m:nearMiss(o.it,typed)})).filter(x=>x.m).sort((x,y)=>x.m.cost-y.m.cost)[0];if(c)return again(`Close! ${nearTip(c.o.it,c.m)||`Check the spelling for “${c.o.it.main}”.`}`)}
       G.shots++;G.streak=0;sfx.bad();hud();
-      if(!it)return say(G.conj?'That isn’t one of these verb forms. Try again.':'That isn’t one of these verbs. Try again.','bad');
+      if(!it)return no(G.conj?'That isn’t one of these verb forms. Try again.':'That isn’t one of these verbs. Try again.');
       const same=G.ships.find(o=>o.tr===it.tr);
       say(`<b>${it.word}</b> means “${meaning(it)}”. `+(same?`Right verb, but the ship says “${meaning(same.it)}”.`:'That one isn’t up there right now.'),'bad');
     }
@@ -1902,7 +1905,7 @@
 
     // ---------- Loop and wiring ----------
     function loop(t){
-      raf=0;if(!shown()||!W)return;
+      raf=0;if(!shown()||!W)return;if(stale&&input.value)say('');
       const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(mode==='play')step(dt);
       const hide=mode==='pause'&&G?G.ships:null;if(hide)G.ships=[];draw(t);if(hide)G.ships=hide;
       if(mode==='play'||mode==='miss'||fx.length||(mode==='menu'&&!calm.matches))raf=requestAnimationFrame(loop);
