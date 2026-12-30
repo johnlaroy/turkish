@@ -280,6 +280,15 @@
     .gm.tight .gm-hud{flex-wrap:nowrap;gap:0 14px;padding:3px 8px 10px}.gm.tight .gm-hud button{position:relative;min-height:32px;padding:0 12px;font-size:13px}.gm.tight .gm-hud button::after{content:'';position:absolute;inset:-6px -8px}.gm.tight #gmShields{font-size:0}.gm.tight #gmStreak{white-space:nowrap}
     .gm.tight .gm-tips{gap:0 10px;margin-bottom:5px;padding:2px 8px;font-size:12.5px;line-height:1.35}.gm.tight .gm-tips small{display:none}
     .gm.tight .gm-over{padding:8px 10px 34px}.gm.tight .gm-card{gap:4px}.gm.tight .gm-card>p:first-child{display:none}.gm.tight .gm-tr.big{font-size:1.8rem}
+    /* The game's own Turkish keyboard: letters where a phone has them, Turkish letters where the space bar would be, Fire where Return is. */
+    .gm-kb{display:none}.gm.kb .gm-kb{display:grid;gap:0;margin:0 -5px -2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    .gm.kb .gm-keys,.gm.kb #gmFire,.gm.kb .gm-pace{display:none}.gm.tight.kb .gm-top{margin:0}.gm.tight.kb .gm-entry{margin-bottom:3px}.gm.tight.kb .gm-entry input{height:40px;min-height:40px;text-align:center;pointer-events:none;border-color:var(--gk-coral);color:transparent}
+    .gm-line{display:none}.gm.kb .gm-entry{position:relative}.gm.kb .gm-line{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#0b2540;font-size:21px;font-weight:700;white-space:pre;touch-action:none;user-select:none;-webkit-user-select:none}.gm-line span{padding:8px 0}.gm-line i{width:2px;height:24px;margin:0 -1px;background:#E30A17}@media (prefers-reduced-motion:no-preference){.gm-line i{animation:gmCaret 1s steps(2,jump-none) infinite}@keyframes gmCaret{to{opacity:0}}}
+    .gm-kb>div{display:flex;justify-content:center}.gm-kb button{--u:10%;position:relative;flex:0 0 var(--u);height:50px;padding:3px 2.5px;color:#fff;touch-action:none;-webkit-tap-highlight-color:transparent}.gm-kb span{display:grid;place-items:center;height:100%;border-radius:7px;background:#28486b;font-size:22px;font-weight:500;line-height:1;pointer-events:none}
+    .gm-kb .tr{--u:12%}.gm-kb .tr span{background:#fff6d8;color:#0b2540;font-weight:700}.gm-kb .go{--u:28%}.gm-kb .go span{background:var(--gk-red);font-size:18px;font-weight:700}.gm-kb .del{--u:15%;margin-left:0}.gm-kb .del span{background:#17406b}.gm-kb>div:nth-child(3)::before{content:'';flex:0 0 15%}
+    .gm-kb .down span{filter:brightness(1.35)}.gm-kb .down:not(.del):not(.go)::after{content:attr(data-k);position:absolute;z-index:4;left:-6px;right:-6px;bottom:calc(100% - 4px);height:50px;display:grid;place-items:center;border-radius:10px;background:#fff;color:#0b2540;font-size:30px;font-weight:700;box-shadow:0 4px 12px #0008;pointer-events:none}
+    .gm-kb>div:first-child .down::after{display:none!important} /* it would cover the word being typed */
+    @media (max-height:640px){.gm-kb button{height:44px}}@media (max-height:499px){.gm-kb button{height:35px;padding:2px 2.5px}.gm-kb span{font-size:18px}.gm-kb .down::after{height:38px}.gm.tight.kb .gm-entry input{height:32px;min-height:32px;font-size:18px}.gm.tight.kb .gm-console{padding:4px 8px}}
     @media (max-width:360px){.nav .game b,.nav .tips b{font-size:13px}.nav .game small,.nav .tips small{font-size:11px}.nav .game svg,.nav .tips-tile{width:26px;height:26px}}
   
     /* ---------- The website's own addition: feedback ---------- */
@@ -1211,7 +1220,7 @@
     const SHOWN={ç:'ch',ş:'sh',c:'j',ı:'uh',ö:'ur',ü:'ew',ğ:''};                                  // the one we show
     const HEARD={ç:'ç|ch',ş:'ş|sh',c:'c|j',ı:'ı|uh|i',ö:'ö|ur|oe|eu|o',ü:'ü|ew|ue|u',ğ:'ğ|gh|'};  // the ones we take
     const sound=w=>[...w].map(ch=>SHOWN[ch]??ch).join('').replace(/urr/g,'ur');
-    const heard=a=>new RegExp('^'+a.replace(/ör|[çşcıöüğ]/g,m=>m==='ör'?`(?:(?:${HEARD.ö})r|ur)`:`(?:${HEARD[m]})`)+'$');
+    const heard=a=>new RegExp('^'+a.replace(/öğ?r|[çşcıöüğ]/g,m=>m.length>1?`(?:(?:${HEARD.ö})${m.length>2?`(?:${HEARD.ğ})`:''}r|ur)`:`(?:${HEARD[m]})`)+'$');
     Object.values(ITEMS).forEach(it=>{it.sound=sound(it.word);it.heard=it.accept.map(heard)});
     const bySound=(it,t)=>{const x=tidy(t);return it.heard.some(h=>h.test(x.toLowerCase())||h.test(x.toLocaleLowerCase('tr')))};
     const say2=it=>`<b>${it.word}</b>${it.sound===it.word?'':` · ${it.sound}`}`;
@@ -1224,8 +1233,53 @@
     const loosely=(it,t)=>it.accept.some(a=>fold(a)===fold(t));
     function markHint(it,t){ // which marked letters are missing from an otherwise right answer
       const typed=tidy(t).toLowerCase(),a=it.accept.find(x=>fold(x)===fold(t)),need=[...new Set([...a].filter((ch,i)=>ch!==typed[i]&&Object.values(MARKS).includes(ch)))];
-      return (need.length?`Right word. Now the Turkish letters: it needs ${need.map(ch=>`<b>${ch}</b> (${combo(Object.keys(MARKS).find(k=>MARKS[k]===ch))})`).join(', ')}.`:'Right word, but a letter has a mark it doesn’t need.')+(save.phonetic&&it.sound!==it.word?` Or by sound: ${it.sound}.`:'');
+      return (need.length?`Right word. Now the Turkish letters: it needs ${need.map(ch=>`<b>${ch}</b>${phoneSized()?'':` (${combo(Object.keys(MARKS).find(k=>MARKS[k]===ch))})`}`).join(', ')}.`:'Right word, but a letter has a mark it doesn’t need.')+(save.phonetic&&it.sound!==it.word?` Or by sound: ${it.sound}.`:'');
     }
+    // ---------- Near misses: konushdim for konuştum. Lines the typed word up with the answer and names the letters to fix. ----------
+    const PAIRS=/^(?:sh|ch|zh|gh|uh|ew|ur|oe|eu|ue|oo|ee|ah|eh|oh)/,VOWEL='aeıioöuü',harmony=(v,two)=>two?('aıou'.includes(v)?'a':'e'):{a:'ı',ı:'ı',o:'u',u:'u',e:'i',i:'i',ö:'ü',ü:'ü'}[v];
+    const counts=(ch,x)=>x===ch||(save.phonetic&&!!HEARD[ch]?.split('|').includes(x))||(!save.exact&&x===fold(ch)); // does the round take x for ch?
+    function lineUp(a,t){ // the cheapest way from the answer a to the typed t, as a list of slips
+      const best=Array.from({length:a.length+1},()=>Array(t.length+1).fill(null));best[0][0]={cost:0,slips:[]};
+      for(let i=0;i<=a.length;i++)for(let j=0;j<=t.length;j++){
+        const b=best[i][j];if(!b)continue;
+        const go=(di,x,cost,slip)=>{const n=best[i+di][j+x.length],c=b.cost+cost;if(!n||c<n.cost)best[i+di][j+x.length]={cost:c,slips:slip?[...b.slips,{i,x,...slip}]:b.slips}};
+        const ch=a[i],rest=t.slice(j),pair=rest.match(PAIRS)?.[0];
+        if(ch){
+          const same=new Set([ch,fold(ch)||ch,...(HEARD[ch]||'').split('|')]);if(ch==='ö'&&/^ğ?r/.test(a.slice(i+1)))same.add('u'); // görmek sounds like gurmek
+          for(const x of same)if(rest.startsWith(x)&&(x||ch==='ğ')){const ok=counts(ch,x)||(save.phonetic&&ch==='ö'&&x==='u');go(1,x,ok?0:.1,ok?null:{kind:'mark'})}
+          if(rest)go(1,rest[0],1,{kind:'use'});if(pair)go(1,pair,1,{kind:'use'});
+          if(rest.length>1&&a[i+1]&&a[i+1]!==ch&&rest[0]===a[i+1]&&rest[1]===ch)go(2,rest.slice(0,2),1,{kind:'swap'});
+          go(1,'',1,{kind:'add'});
+        }
+        if(rest)go(0,rest[0],1,{kind:'drop'});
+      }
+      return best[a.length][t.length];
+    }
+    const named=ch=>{const key=Object.keys(MARKS).find(k=>MARKS[k]===ch),how=save.phonetic?SHOWN[ch]:key&&save.exact&&!phoneSized()?combo(key):'';return `<b>${ch}</b>${how?` (${how})`:''}`};
+    // Up to two slips in a word, one in a short word, three in a long one.
+    function nearMiss(it,typed){
+      const t=tidy(typed).toLowerCase().normalize('NFC').replace(/\u0307/g,'');let hit=null;
+      for(const a of it.accept){const r=lineUp(a,t),n=r.slips.filter(s=>s.kind!=='mark').length;if(n<=(a.length<4?0:a.length<6?1:a.length<10?2:3)&&(!hit||r.cost<hit.cost))hit={...r,a,n}}
+      return hit;
+    }
+    function nearTip(it,{a,slips}){
+      const from=a.lastIndexOf(' ')+1,ending=a.endsWith(it.word)?a.length-it.word.length+(it.tense==='base'?it.word.length-3:it.root.length):it.tense==='base'?a.length:from+it.root.length;
+      const line=({i,x:raw,kind})=>{
+        const x=esc(raw);
+        const ch=a[i],before=a.slice(i>=from?from:0,i),v=[...before].reverse().find(c=>VOWEL.includes(c)),after=before?` after “${before}”`:from?' at the start of the last word':' at the start',the=c=>c===' '?'the space':`the <b>${c}</b>`;
+        if(kind==='add')return `Add ${ch===' '?'a space':named(ch)}${after}.`;
+        if(kind==='drop')return `Drop ${the(x)}${after}.`;
+        if(kind==='swap')return `Use <b>${a.slice(i,i+2)}</b>, not ${x},${after}.`;
+        const use=`Use ${named(ch)}, not ${x}`;
+        if(ch==='ğ'&&x==='k'||ch==='d'&&x==='t'&&i===ending-1)return `${use}. It softens before a vowel.`;
+        if(i>=ending&&'dt'.includes(ch)&&'dt'.includes(x))return `${use}, after ${before.at(-1)}.`;
+        if(i>=ending&&v&&VOWEL.includes(ch)&&(ch===harmony(v)||ch===harmony(v,true)))return `${use}, to match the ${v} before it.`;
+        return `${use},${after}.`;
+      };
+      const marks=[...new Set(slips.filter(s=>s.kind==='mark').map(s=>a[s.i]))];
+      return slips.filter(s=>s.kind!=='mark').map(line).join(' ')+(marks.length?` It also needs ${marks.map(named).join(', ')}.`:'');
+    }
+    const soundHint=(it,t)=>{const m=nearMiss(it,t),marks=m&&!m.n?[...new Set(m.slips.map(s=>m.a[s.i]))]:[];return `That’s how it sounds. ${marks.length?`It’s spelled with ${marks.map(named).join(', ')}.`:'Now spell it with Turkish letters.'}`};
     const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
     const CONJ=['aorist','present','past','future'],WHO=Object.keys(PERSONS6),STARS_=['bronze','silver','gold'],AWARDS=[...STARS_,'legendary'];
@@ -1680,25 +1734,20 @@
       say(`${exactly(it,typed)?'':'Spelled '}${say2(it)} = ${meaning(it)}. +${pts}${fresh.length?`. <b>${cap(fresh.map(prize).join(' and '))} for ${s.tr}!</b>`:''}`,'good');
       fresh.length?sfx.star():sfx.hit();hud();keep();if(!G.L.endless&&left()<=0)finish(true);
     }
-    function near(a,b){ // one slip: a wrong, missing, extra or swapped letter
-      if(a===b||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
-      return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
-    }
-    const soundOnly='That’s how it sounds. Now spell it with Turkish letters. (To count sound spellings, turn on Phonetic before a level.)';
     function fire(){
       const typed=input.value.trim();if(!fold(typed)||(mode!=='play'&&mode!=='miss'))return;
       input.value='';input.focus({preventScroll:true});
       const again=(msg)=>{input.value=typed;say(msg,'bad');sfx.bad()}; // leave the word there to be fixed, at no cost
       if(mode==='miss'){
         const it=G.held.it;
-        if(!right(it,typed))return loosely(it,typed)?again(markHint(it,typed)):bySound(it,typed)?again(soundOnly):say(`Not quite. Type ${save.phonetic?say2(it):`<b>${it.word}</b>`}.`,'bad');
+        if(!right(it,typed))return loosely(it,typed)?again(markHint(it,typed)):bySound(it,typed)?again(soundHint(it,typed)):say(`${(m=>m?nearTip(it,m):'Not quite.')(nearMiss(it,typed))} Type ${save.phonetic?say2(it):`<b>${it.word}</b>`}.`,'bad');
         over.hidden=true;G.held=null;G.ships.forEach(s=>s.p=Math.max(0,s.p-.2));say('That’s it. It will come back soon.','good');return setMode('play');
       }
       const s=G.ships.find(o=>exactly(o.it,typed))||G.ships.find(o=>right(o.it,typed));if(s)return hit(s,typed);
       const plain=G.ships.find(o=>loosely(o.it,typed));if(plain)return again(markHint(plain.it,typed));
-      if(G.ships.some(o=>bySound(o.it,typed)))return again(soundOnly);
+      const heardAs=G.ships.find(o=>bySound(o.it,typed));if(heardAs)return again(soundHint(heardAs.it,typed));
       const it=known[fold(typed)]||Object.values(ITEMS).find(i=>bySound(i,typed));
-      if(!it){const c=G.ships.find(o=>o.it.word.length>4&&(near(fold(typed),fold(o.it.word))||(save.phonetic&&near(fold(typed),o.it.sound))));if(c)return again(`So close. Check the spelling for “${c.it.main}”.`)}
+      if(!it){const c=G.ships.map(o=>({o,m:nearMiss(o.it,typed)})).filter(x=>x.m).sort((x,y)=>x.m.cost-y.m.cost)[0];if(c)return again(`Close! ${nearTip(c.o.it,c.m)||`Check the spelling for “${c.o.it.main}”.`}`)}
       G.shots++;G.streak=0;sfx.bad();hud();
       if(!it)return say(G.conj?'That isn’t one of these verb forms. Try again.':'That isn’t one of these verbs. Try again.','bad');
       const same=G.ships.find(o=>o.tr===it.tr);
@@ -1816,7 +1865,8 @@
     function pause(){
       if(mode!=='play')return;setMode('pause');input.disabled=true;
       // The words stay hidden while paused, so pausing isn't extra thinking time.
-      over.innerHTML='<div class="gm-card"><h2>Paused</h2><div class="gm-row"><button class="red" id="gmMain">Resume</button><button class="plain" id="gmMenu">Home</button><button class="plain" id="gmSound2"></button></div>'+speedBox(G.n,'gmPauseSpeed')+'<div id="gmPractice"></div></div>';wireSpeed(G.n,'gmPauseSpeed');$('gmPace').style.visibility='hidden';over.hidden=false;
+      over.innerHTML='<div class="gm-card"><h2>Paused</h2><div class="gm-row"><button class="red" id="gmMain">Resume</button><button class="plain" id="gmMenu">Home</button><button class="plain" id="gmSound2"></button>'+(phoneSized()?'<button class="plain" id="gmKbSwap"></button>':'')+'</div>'+speedBox(G.n,'gmPauseSpeed')+'<div id="gmPractice"></div></div>';wireSpeed(G.n,'gmPauseSpeed');$('gmPace').style.visibility='hidden';over.hidden=false;
+      const swap=$('gmKbSwap'),kbLabel=()=>swap.textContent=kb?'Keyboard: Turkish':'Keyboard: phone’s own';if(swap){kbLabel();swap.onclick=()=>{try{localStorage.setItem(KBPREF,kb?'phone':'game')}catch(e){}useKb();kbLabel()}}
       const label=()=>$('gmSound2').textContent=save.sound?'Sound on':'Sound off';label();$('gmSound2').onclick=()=>{save.sound=!save.sound;keep();hud();label()};
       const box=$('gmPractice'),draw=()=>box.innerHTML=practiceBox('gmQ',G.conj,true);draw();
       box.onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('data-show')===save.show)return;pickPractice(b);if(b.dataset.show)showAnswers();showTips();draw();$(b.id).focus({preventScroll:true})};
@@ -1835,7 +1885,7 @@
     function fit(){
       const st=$('gmStage'),vv=window.visualViewport,small=innerWidth<=620||innerHeight<500||(vv&&vv.height<500);
       // On a phone the keyboard covers half the page: the sky fills what is left, and `tight` drops the extras.
-      const now=!!(small&&vv&&(mode==='play'||mode==='miss')&&vv.height<520);if(now!==tight){tight=now;back=null;$('gm').classList.toggle('tight',tight)}
+      useKb();const now=(mode==='play'||mode==='miss')&&(kb||!!(small&&vv&&vv.height<520));if(now!==tight){tight=now;back=null;$('gm').classList.toggle('tight',tight)}
       const r=st.getBoundingClientRect();if(!r.width)return;if(r.width!==W||r.height!==H||!back){W=r.width;H=r.height;paintBack();draw(performance.now())}
     }
     // The page is as tall as what the phone shows above its keyboard, and stays put when the phone tries to scroll it.
@@ -1846,7 +1896,7 @@
     new MutationObserver(()=>{if($('help').open)pause()}).observe($('help'),{attributes:true,attributeFilter:['open']});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
     function mark(ch){
-      if(mode!=='play'&&mode!=='miss')return;input.focus({preventScroll:true});
+      if(mode!=='play'&&mode!=='miss')return;if(kb)return typeKey(ch);input.focus({preventScroll:true});
       input.setRangeText(ch,input.selectionStart,input.selectionEnd,'end');
     }
     $('gmKeys').innerHTML=Object.entries(MARKS).map(([k,ch])=>`<button data-ch="${ch}" aria-label="Type ${ch}"><b>${ch}</b><small>${combo(k)}</small></button>`).join('');
@@ -1862,8 +1912,46 @@
     $('gmFire').addEventListener('pointerdown',e=>e.preventDefault()); // keep the phone keyboard open
     $('gmFire').onclick=fire;$('gmPause').onclick=pause;$('gmSound').onclick=()=>{save.sound=!save.sound;keep();hud();input.focus({preventScroll:true})};
     cv.addEventListener('pointerdown',e=>{if(mode==='play'){e.preventDefault();input.focus({preventScroll:true})}});
+    // ---------- The website's own Turkish keyboard, for phones ----------
+    // It stands in for the phone's keyboard while playing: the answer box is never focused, so the phone has no reason to open its own.
+    let kb=false;const KBPREF='tr-keyboard',phoneSized=()=>matchMedia('(pointer:coarse)').matches&&(innerWidth<=620||innerHeight<500);
+    const kbWanted=()=>local(KBPREF)!=='phone',typing=()=>mode==='play'||mode==='miss';
+    function useKb(){
+      const on=phoneSized()&&kbWanted();if(on===kb)return;kb=on;$('gm').classList.toggle('kb',on);
+      input.readOnly=on;input.tabIndex=on?-1:0;if(on){input.blur();input.focus=()=>{}}else delete input.focus;
+    }
+    // The answer box can't be focused, so its text and cursor are drawn over it. A tap moves the cursor, to fix a letter in the middle.
+    const line=document.createElement('div');line.className='gm-line';line.setAttribute('aria-hidden','true');input.after(line);let cur=0;
+    const raw=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    const drawLine=()=>{const v=[...raw.get.call(input)];line.replaceChildren(...v.map(ch=>{const s=document.createElement('span');s.textContent=ch;return s}));if(v.length){const c=document.createElement('i');line.insertBefore(c,line.children[cur]||null)}};
+    const setText=(v,at)=>{raw.set.call(input,v);cur=at??[...v].length;drawLine()};
+    Object.defineProperty(input,'value',{configurable:true,get:()=>raw.get.call(input),set:v=>setText(v)});
+    line.addEventListener('pointerdown',e=>{e.preventDefault();if(!kb||!typing())return;cur=[...line.querySelectorAll('span')].filter(s=>{const r=s.getBoundingClientRect();return e.clientX>r.left+r.width/2}).length;drawLine()});
+    function typeKey(k){
+      if(!typing())return;if(k==='fire')return fire();const v=[...input.value];
+      if(k==='del'){if(cur)setText(v.filter((_,i)=>i!==cur-1).join(''),cur-1)}else if(v.length<40)setText([...v.slice(0,cur),k,...v.slice(cur)].join(''),cur+1);
+    }
+    {
+      const key=(k,c='',t=k,label=k)=>`<button type="button" tabindex="-1" class="${c}" data-k="${k}" aria-label="${label}"><span>${t}</span></button>`,row=s=>[...s].map(k=>key(k)).join('');
+      const box=document.createElement('div');box.className='gm-kb';box.id='gmKb';box.setAttribute('role','group');box.setAttribute('aria-label','Turkish keyboard');
+      box.innerHTML=`<div>${row('qwertyuiop')}</div><div>${row('asdfghjkl')}</div><div>${row('zxcvbnm')}${key('del','del','⌫','Delete')}</div><div>${[...'çşöğüı'].map(k=>key(k,'tr')).join('')}${key('fire','go','Fire','Fire')}</div>`;
+      document.querySelector('.gm-console .gm-entry').after(box);
+      let hold=0;const down=new Map(),stop=()=>{clearTimeout(hold);clearInterval(hold)};
+      box.addEventListener('pointerdown',e=>{
+        const b=e.target.closest('button');e.preventDefault();if(!b)return;b.classList.add('down');down.set(e.pointerId,b);typeKey(b.dataset.k);
+        if(b.dataset.k==='del'){stop();hold=setTimeout(()=>{hold=setInterval(()=>typeKey('del'),80)},400)}
+      });
+      const up=e=>{const b=down.get(e.pointerId);if(!b)return;down.delete(e.pointerId);if(b.dataset.k==='del')stop();setTimeout(()=>b.classList.remove('down'),60)};
+      for(const t of ['pointerup','pointercancel'])addEventListener(t,up);
+      box.addEventListener('contextmenu',e=>e.preventDefault());
+      box.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)typeKey(b.dataset.k)}); // screen readers press keys with a plain click
+      addEventListener('keydown',e=>{ // a real keyboard connected to the phone still works
+        if(!kb||!typing()||!shown()||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('button,dialog'))return;
+        const k=e.key==='Enter'?'fire':e.key==='Backspace'?'del':/^\p{L}$|^ $/u.test(e.key)?e.key:'';if(k){e.preventDefault();e.stopImmediatePropagation();typeKey(k)} // before the page's own shortcuts, such as L for Language Tips
+      },true);
+    }
     menu();fit();
-    window.trGame={state:()=>({mode,...(G&&{ships:G.ships,score:G.score,shields:G.shields,left:left(),streak:G.streak})}),levels:LEVELS,sets:SETS,items:ITEMS,verbs:V,plan,progress,save:()=>save}; // for testing
+    window.trGame={state:()=>({mode,...(G&&{ships:G.ships,score:G.score,shields:G.shields,left:left(),streak:G.streak})}),levels:LEVELS,sets:SETS,items:ITEMS,verbs:V,plan,progress,save:()=>save,tip:(it,t)=>{const m=nearMiss(it,t);return m&&{n:m.n,text:nearTip(it,m)}}}; // for testing
   })();
   </script>
   <dialog class="help fb" id="fb" aria-labelledby="fbTitle" style="--fb:var(--tr-red)">
