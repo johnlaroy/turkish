@@ -271,6 +271,14 @@
     @media (max-height:800px){.help-head{padding:var(--space-3) var(--space-6)}.help-body{padding:var(--space-4) var(--space-6);gap:var(--space-4)}.help-body .part-main{padding:var(--space-3) var(--space-5)}.help-body .part-pages button{padding:var(--space-2) var(--space-5)}.help-body .part-key{padding:var(--space-2) var(--space-5)}.help-foot{padding:var(--space-2) var(--space-6)}}
     @media (max-width:620px){.nav .game,.nav .tips{padding:3px 6px 3px 5px;gap:7px}.nav .game b,.nav .tips b{font-size:15px;white-space:nowrap}.nav .game svg{width:32px;height:32px}.nav .tips-tile{width:30px;height:30px}}
     @media (min-width:1021px){#page1 .two-col>.panel:last-child{position:sticky;top:0;align-self:start}} /* the phrase stays in view while you choose */
+    /* After a miss the answer sits in the middle of the sky */
+    .gm-over.missed{place-items:safe center;text-align:center}.gm-over.missed .gm-card{justify-items:center}.gm-over.missed .gm-why{text-align:left}
+    /* Home: the level buttons come right under Play, the trophy case beside them, the city below */
+    .gm-home{grid-template-columns:minmax(0,1fr) minmax(0,330px);grid-template-rows:auto 1fr;gap:20px 24px;align-content:start;align-items:start}.gm-hero{display:contents}.gm-tiles{grid-column:1}.gm-case{grid-column:2;grid-row:1/3}.gm-case p{font-size:13px;color:#d5e5df;margin-top:-4px}
+    @media (max-width:760px){.gm-home{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.gm-case{grid-column:1;grid-row:auto;order:1}}
+    /* Stars on the verb cards; on phones they share the line with the meaning, a little smaller beside a long one, so the card keeps its size */
+    .gm-verb i{top:7px;bottom:auto}.gm-verb[aria-pressed=true] b{padding-right:14px}
+    @media (max-width:620px){.gm-verb{grid-template-columns:max-content minmax(0,1fr);column-gap:3px}.gm-verb b{grid-column:1/-1}.gm-verb small{white-space:nowrap}.gm-verb .st{margin:0;gap:0;align-self:center;justify-content:flex-end;min-width:0}.gm-verb .gm-star{flex:0 1 15px;min-width:0;height:15px}}
       /* ---------- The website's own additions: phones ---------- */
     #pSet{border-radius:24px}
     .page.active{grid-auto-rows:max-content} /* in a fixed-height page, cards that scroll sideways would otherwise be squashed */
@@ -282,8 +290,7 @@
       main{flex:1;min-height:0}.page.active{height:100%;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:14px 12px 24px}
       #page6.active{overflow:hidden;display:block;padding:8px}.gm{height:100%;display:flex;flex-direction:column}.gm .gm-stage,.gm.home .gm-stage{flex:1;height:auto;min-height:0}.gm.home .gm-over{position:absolute;min-height:0}.gm-console{flex:none}
       .gm-over{overscroll-behavior:contain}body.gm-playing .appbar{display:none}
-      .gm-verb .st,.gm-verb .pr{display:none}.gm-verb.full{box-shadow:none} /* the totals per star are at the top of Choose verbs */
-      .gm-case{display:none}.gm-over.front{padding:14px 12px}.gm-home{gap:12px;align-content:space-between}.gm-logo{gap:6px}.gm-logo h2{font-size:2.6rem}.gm-logo p{margin-top:0;font-size:16px}.gm-play{min-height:58px;padding:4px 22px 4px 12px}
+      .gm-case{display:none}.gm-over.front{padding:14px 12px}.gm-home{gap:10px;align-content:start}.gm-logo{gap:6px}.gm-logo h2{font-size:2.6rem}.gm-logo p{margin-top:0;font-size:16px}.gm-play{min-height:58px;padding:4px 22px 4px 12px}
       .gm-tiles{gap:8px}.gm-tiles button{padding:9px 10px}.gm-tiles b{font-size:17px}.gm-tiles .vs,.gm-tiles .best{display:none}.gm-tiles .st{min-height:32px;margin-top:auto}.gm-tiles .cta{margin-top:auto;padding:5px 12px}
     }
     @media (max-width:360px){.gm-hud{flex-wrap:nowrap;gap:2px 8px;font-size:13px}#gmShields i{width:16px;height:16px;margin-left:2px}#gmStreak{display:none}}
@@ -1204,7 +1211,7 @@
       ['Two words, one verb','yardım etmek','teşekkür etmek','kabul etmek','dans etmek']].map(([name,...verbs])=>({name,verbs}));
     // Levels add difficulty, not verbs: the verb, then who does it, then when. `best` ids: v, p, t (+e for endless).
     const LEVELS=[
-      {id:'v',name:'Verbs',text:'Just the verb: “to come” is gelmek, or its root, gel.',wins:['bronze'],most:12},
+      {id:'v',name:'Verbs',text:'Just the verb: “to come” is gelmek, or its root, gel.',wins:['bronze'],most:8},
       {id:'p',name:'Verbs and persons',text:'Who does it: I come, you come, we come. One tense at a time.',wins:['silver'],most:8},
       {id:'t',name:'Verbs, persons and tenses',text:'Who does it and when: I came, she is coming, they will come.',wins:['gold','legendary'],most:8}];
     const SHIPS=3,SHIELDS=3,FRESH=6,ROUND=24; // ships at once, lives, new verbs per round, prompts per round
@@ -1255,15 +1262,13 @@
     const MARKS={c:'ç',s:'ş',o:'ö',g:'ğ',u:'ü',i:'ı'},mac=/Mac|iPhone|iPad/.test(navigator.platform),combo=k=>(mac?'⌘':'Ctrl+')+k.toUpperCase();
     const tidy=t=>t.trim().replace(/[-.!?]+$/,'').replace(/\s+/g,' ');
     const exactly=(it,t)=>it.accept.includes(tidy(t).toLocaleLowerCase('tr'))||it.accept.includes(tidy(t).toLowerCase());
-    const right=(it,t)=>exactly(it,t)||(save.phonetic&&bySound(it,t))||(!save.exact&&loosely(it,t));
     const loosely=(it,t)=>it.accept.some(a=>fold(a)===fold(t));
     function markHint(it,t){ // which marked letters are missing from an otherwise right answer
       const typed=tidy(t).toLowerCase(),a=it.accept.find(x=>fold(x)===fold(t)),need=[...new Set([...a].filter((ch,i)=>ch!==typed[i]&&Object.values(MARKS).includes(ch)))];
-      return (need.length?`Right word. Now the Turkish letters: it needs ${need.map(ch=>`<b>${ch}</b>${phoneSized()?'':` (${combo(Object.keys(MARKS).find(k=>MARKS[k]===ch))})`}`).join(', ')}.`:'Right word, but a letter has a mark it doesn’t need.')+(save.phonetic&&it.sound!==it.word?` Or by sound: ${it.sound}.`:'');
+      return need.length?`Right word. Now the Turkish letters: it needs ${need.map(ch=>`<b>${ch}</b>${phoneSized()?'':` (${combo(Object.keys(MARKS).find(k=>MARKS[k]===ch))})`}`).join(', ')}.`:'Right word, but a letter has a mark it doesn’t need.';
     }
     // ---------- Near misses: konushdim for konuştum. Lines the typed word up with the answer and names the letters to fix. ----------
     const PAIRS=/^(?:sh|ch|zh|gh|uh|ew|ur|oe|eu|ue|oo|ee|ah|eh|oh)/,VOWEL='aeıioöuü',harmony=(v,two)=>two?('aıou'.includes(v)?'a':'e'):{a:'ı',ı:'ı',o:'u',u:'u',e:'i',i:'i',ö:'ü',ü:'ü'}[v];
-    const counts=(ch,x)=>x===ch||(save.phonetic&&!!HEARD[ch]?.split('|').includes(x))||(!save.exact&&x===fold(ch)); // does the round take x for ch?
     function lineUp(a,t){ // the cheapest way from the answer a to the typed t, as a list of slips
       const best=Array.from({length:a.length+1},()=>Array(t.length+1).fill(null));best[0][0]={cost:0,slips:[]};
       for(let i=0;i<=a.length;i++)for(let j=0;j<=t.length;j++){
@@ -1272,7 +1277,7 @@
         const ch=a[i],rest=t.slice(j),pair=rest.match(PAIRS)?.[0];
         if(ch){
           const same=new Set([ch,fold(ch)||ch,...(HEARD[ch]||'').split('|')]);if(ch==='ö'&&/^ğ?r/.test(a.slice(i+1)))same.add('u'); // görmek sounds like gurmek
-          for(const x of same)if(rest.startsWith(x)&&(x||ch==='ğ')){const ok=counts(ch,x)||(save.phonetic&&ch==='ö'&&x==='u');go(1,x,ok?0:.1,ok?null:{kind:'mark'})}
+          for(const x of same)if(rest.startsWith(x)&&(x||ch==='ğ'))go(1,x,x===ch?0:.1,x===ch?null:{kind:'mark'});
           if(rest)go(1,rest[0],1,{kind:'use'});if(pair)go(1,pair,1,{kind:'use'});
           if(rest.length>1&&a[i+1]&&a[i+1]!==ch&&rest[0]===a[i+1]&&rest[1]===ch)go(2,rest.slice(0,2),1,{kind:'swap'});
           go(1,'',1,{kind:'add'});
@@ -1281,7 +1286,7 @@
       }
       return best[a.length][t.length];
     }
-    const named=ch=>{const key=Object.keys(MARKS).find(k=>MARKS[k]===ch),how=save.phonetic?SHOWN[ch]:key&&save.exact&&!phoneSized()?combo(key):'';return `<b>${ch}</b>${how?` (${how})`:''}`};
+    const named=ch=>{const key=Object.keys(MARKS).find(k=>MARKS[k]===ch),how=key&&!phoneSized()?combo(key):'';return `<b>${ch}</b>${how?` (${how})`:''}`};
     // Up to two slips in a word, one in a short word, three in a long one.
     function nearMiss(it,typed){
       const t=tidy(typed).toLowerCase().normalize('NFC').replace(/\u0307/g,'');let hit=null;
@@ -1309,12 +1314,12 @@
     const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
     const CONJ=['aorist','present','past','future'],WHO=Object.keys(PERSONS6),STARS_=['bronze','silver','gold'],AWARDS=[...STARS_,'legendary'];
-    // won: awards per verb. got: how often each form was recalled, per verb. pick: the chosen verbs. two, three: choices on levels 2 and 3.
-    let save={v:6,rev:0,won:{},got:{},met:[],pick:[...SETS[0].verbs],two:{t:'aorist',p:[...WHO]},three:{t:[...CONJ],p:[...WHO]},speed:[4,4,4],level:0,best:{},miss:{},tdone:[],sound:true,exact:true,phonetic:false,show:'first',tips:false};
+    // won: awards per verb. got: how often each form was recalled, per verb; it only helps choose what to ask. pick: the chosen verbs. two, three: choices on levels 2 and 3.
+    let save={v:6,rev:0,won:{},got:{},met:[],pick:[...SETS[0].verbs],two:{t:'aorist',p:[...WHO]},three:{t:[...CONJ],p:[...WHO]},speed:[4,4,4],level:0,best:{},miss:{},tdone:[],sound:true,show:'first',tips:false};
     // Progress stays in the visitor's own browser: localStorage 'tr-game' and 'tr-game-safe', and IndexedDB 'tr-game'. Copies are merged, never replaced.
     // 'tr-game-safe' exists because a window still running an older version overwrites 'tr-game' without looking at it.
     // Stars, counts and records only grow. A setting (verbs, tenses, speed...) comes from whichever copy changed it last.
-    const SETTINGS=['pick','two','three','speed','level','miss','sound','exact','phonetic','show','tips']; // show: the answer on the ship the 'first' time, 'always' or 'never'
+    const SETTINGS=['pick','two','three','speed','level','miss','sound','show','tips']; // show: the answer on the ship the 'first' time, 'always' or 'never'
     const stamp=o=>o.at||o.rev||0,settings=o=>Object.fromEntries(SETTINGS.map(k=>[k,JSON.stringify(o[k])]));
     const noted=o=>({at:stamp(o),was:settings(o)}); // what this window last knew to be stored
     // Comparing ignores the order of lists, or two open copies would keep correcting each other.
@@ -1369,7 +1374,7 @@
           for(const t of CONJ)if(k.includes('legendary')||(t==='aorist'&&k.includes('silver')))WHO.forEach(p=>g[t+'|'+p]=1)});
       }
       for(const n in o.best){const t=(o.opts?.[n]?.t||['base']).filter(x=>x!=='base'),id=(t.length>1?'t':t.length?'p':'v')+(n==='5'?'e':'');best[id]=Math.max(best[id]||0,o.best[n])}
-      const alike=Object.fromEntries(['miss','tdone','sound','exact','phonetic'].filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
+      const alike=Object.fromEntries(['miss','tdone','sound'].filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
       return {...alike,v:6,won,got,met,best,...(pick.length?{pick}:{})};
     }
 
@@ -1395,10 +1400,10 @@
     const GOLD='#f3c667',INK='#0b2540',COBALT='#1d4f9e',TURQ='#1f9fa6',CORAL='#d63a2a',GLAZE='#f7f3e8';
     const slim=()=>!front&&(W<520||tight); // a phone, or any window with a phone keyboard open
     const bandH=()=>tight?31:Math.max(38,Math.min(64,H*.105));
-    let front=false;const lift=()=>front&&W>1000?H*.2:0;
+    let front=false;
     const groundY=()=>H-bandH()-10;            // where ships land
     const sc=()=>Math.max(.42,Math.min(front?.98:1.25,H/600)); // size of the city
-    const shoreY=()=>H-bandH()-Math.max(34,H*.135)-lift();  // the waterline under the city
+    const shoreY=()=>H-bandH()-Math.max(34,H*.135);  // the waterline under the city
     const lin=(c,x0,y0,x1,y1,...st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach((s,i)=>g.addColorStop(i/(st.length-1),s));return g};
     const poly=(c,p,f)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(f){c.fillStyle=f;c.fill()}};
     function star8(c,x,y,r,f){c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,q=i%2?r*.62:r;c[i?'lineTo':'moveTo'](x+Math.sin(a)*q,y-Math.cos(a)*q)}c.closePath();c.fillStyle=f;c.fill()}
@@ -1528,9 +1533,8 @@
       // the Bosphorus, holding the city's reflection
       const wb=H-bandH();c.fillStyle=lin(c,0,y0,0,wb,'#f0a583','#4f8c9c','#0f4a68');c.fillRect(0,y0,W,wb-y0);
       c.save();c.beginPath();c.rect(0,y0,W,wb-y0);c.clip();c.globalAlpha=.34;c.translate(0,y0*1.42);c.scale(1,-.42);c.drawImage(back,0,0,W,H);c.restore();
-      if(lift()){c.fillStyle=lin(c,0,y0+60,0,wb,'#0f4a6800','#0f4a68');c.fillRect(0,y0+60,W,wb-y0-60)}
       c.fillStyle='#ffe3a866';c.fillRect(0,y0,W,1.3);
-      if(wide){c.save();c.translate(W*.9,y0+(wb-y0)*(lift()?.2:.5));c.scale(S,S);maiden(c,0,0);c.restore()}
+      if(wide){c.save();c.translate(W*.9,y0+(wb-y0)*.5);c.scale(S,S);maiden(c,0,0);c.restore()}
       tileBand(c);
     }
     function ferry(x,y,s,t){ // a city-line vapur
@@ -1544,12 +1548,12 @@
     function living(t){ // the parts of the scene that move
       const y0=shoreY(),wb=H-bandH(),S=sc(),T=calm.matches?0:t;
       for(let i=0;i<46;i++){const k=R[i+250],y=y0+3+k*(wb-y0-6),w=(8+R[i]*26)*(.4+k);cx.globalAlpha=.16+.26*Math.abs(Math.sin(T/900+i*1.7));cx.fillStyle=i%3?'#ffdca0':'#bfeef0';cx.fillRect((R[i+300]*W+T/240*(i%2?1:-1)%W+W)%W,y,w,1.3)}cx.globalAlpha=1;
-      ferry(((W*.17+T/150)%(W+160)+W+160)%(W+160)-60,y0+(wb-y0)*(lift()?.24:.62),S*.85,T);
+      ferry(((W*.17+T/150)%(W+160)+W+160)%(W+160)-60,y0+(wb-y0)*.62,S*.85,T);
       cx.strokeStyle='#fff6e2';cx.lineCap='round';for(let i=0;i<5;i++){const x=((R[i+40]*W+T/(38+i*6))%(W+60))-30,y=y0-S*(205-i*17)+Math.sin(T/700+i*2)*6,f=Math.sin(T/170+i*2)*3.2,q=(5+i%3*1.6)*Math.max(.7,S);cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x-q,y-f);cx.quadraticCurveTo(x-q*.4,y-3,x,y);cx.quadraticCurveTo(x+q*.4,y-3,x+q,y-f);cx.stroke()}
     }
     const lanes=()=>Math.max(2,Math.min(5,Math.floor(W/(G&&G.conj?270:200))));
     const fontPx=()=>slim()?19:W<520?17:21,shipScale=()=>slim()?.8:1; // the words end up about 15px high
-    const DEMO=[['gelmek|base',.6,.36],['görmek|past|1sg',.655,.15]];
+    const DEMO=[['gelmek|base',.47,.21],['görmek|past|1sg',.64,.14]];
     function shipPos(s){
       const px=fontPx(),it=s.it,lines=[[it.main,px,INK]];
       if(it.tag)lines.push([it.tag,Math.round(px*.72),'#3d5672']);if(s.teach)lines.push([it.word,px,'#b80812']);
@@ -1622,27 +1626,30 @@
     const has=(tr,k)=>!!save.won[tr]?.includes(k),count=(k,list=ORDER)=>list.filter(tr=>has(tr,k)).length;
     const mine=()=>ORDER.filter(tr=>save.pick.includes(tr)); // may be empty: then nothing can start
     const met=tr=>save.met.includes(tr);
-    // How far a verb is towards an award. Right answers add up across rounds and levels.
+    // How far a verb is towards an award in this round. Nothing carries over to the next one but the awards themselves.
     function progress(tr,k){
-      if(has(tr,k))return TIER[k].of;const g=save.got[tr]||{},per=t=>WHO.filter(p=>g[t+'|'+p]).length;
+      if(has(tr,k))return TIER[k].of;const g=G?.got[tr]||{},per=t=>WHO.filter(p=>g[t+'|'+p]).length;
       return k==='bronze'?Math.min(BRONZE,g.base||0):k==='silver'?Math.max(...CONJ.map(per)):k==='gold'?CONJ.filter(per).length:CONJ.reduce((a,t)=>a+per(t),0);
     }
     // A right answer, typed without being shown it, counts for that verb. Returns the awards it has just earned.
     function credit(it){
-      const g=save.got[it.tr]??={},k=formKey(it);g[k]=(g[k]||0)+1;if(!met(it.tr))save.met.push(it.tr);
+      const k=formKey(it);for(const got of [save.got,G.got]){const g=got[it.tr]??={};g[k]=(g[k]||0)+1}if(!met(it.tr))save.met.push(it.tr);
       const now=AWARDS.filter(a=>!has(it.tr,a)&&progress(it.tr,a)>=TIER[a].of);if(now.length)save.won[it.tr]=[...(save.won[it.tr]||[]),...now];return now;
     }
     const formsAt=n=>n?(n===1?[save.two.t]:save.three.t).flatMap(t=>(n===1?save.two:save.three).p.map(p=>t+'|'+p)):['base'];
+    // Every award has to fit in one round, so a round asks fewer verbs, more fully: three times each on level 1, all the persons on level 2,
+    // every tense on level 3. A trophy takes a round of its own: one verb, all 24 forms, once every chosen verb has its gold star.
+    const trophyVerb=n=>n===2&&formsAt(2).length===24&&mine().every(tr=>has(tr,'gold'))?mine().find(tr=>!has(tr,'legendary')):undefined;
     // The round's list of prompts, as [verb, form]. It favours verbs you miss, verbs still short of this level's stars, and forms not yet recalled.
     function plan(n){
       const forms=formsAt(n),got=(tr,f)=>save.got[tr]?.[f]||0,sum=tr=>forms.reduce((a,f)=>a+Math.min(3,got(tr,f)),0);
-      const rank=Object.fromEntries(mine().map((tr,i)=>[tr,(met(tr)?0:1000+i)+(LEVELS[n].wins.every(k=>has(tr,k))?100:0)+sum(tr)-3*(save.miss[tr]||0)]));
+      const rank=Object.fromEntries(mine().map((tr,i)=>[tr,(met(tr)?0:1000+i)+(has(tr,LEVELS[n].wins[0])?100:0)+sum(tr)-3*(save.miss[tr]||0)]));
       const due=shuffle([...mine()]).sort((a,b)=>rank[a]-rank[b]),old=due.filter(met),fresh=due.filter(tr=>!met(tr)).slice(0,FRESH);
-      const seq=[...fresh,...old].slice(0,LEVELS[n].most),pairs=seq.length*forms.length;
-      const size=!n?seq.length*(seq.length<6?4:seq.length<9?3:2):pairs>=ROUND?ROUND:pairs*Math.ceil(12/pairs);
+      const solo=trophyVerb(n),room=Math.floor(ROUND/(n===1?forms.length:n?save.three.t.length:3)),seq=solo?[solo]:[...fresh,...old].slice(0,Math.min(LEVELS[n].most,room)),pairs=seq.length*forms.length;
+      const size=!n?seq.length*(seq.length<6?4:3):pairs>=ROUND?ROUND:pairs*Math.ceil(12/pairs);
       const asked={},used={},tense={},out=[];
       for(let i=0;i<size;i++){
-        const tr=seq[i%seq.length],t=f=>tr+f.split('|')[0],by=f=>[asked[tr+f]||0,got(tr,f)?1:0,tense[t(f)]||0,used[f]||0];
+        const tr=seq[i%seq.length],t=f=>tr+f.split('|')[0],by=f=>[asked[tr+f]||0,tense[t(f)]||0,got(tr,f)?1:0,used[f]||0];
         const f=shuffle([...forms]).sort((a,b)=>{const x=by(a),y=by(b);for(let j=0;j<4;j++)if(x[j]!==y[j])return x[j]-y[j];return 0})[0];
         asked[tr+f]=(asked[tr+f]||0)+1;used[f]=(used[f]||0)+1;tense[t(f)]=(tense[t(f)]||0)+1;out.push([tr,f]);
       }
@@ -1655,7 +1662,7 @@
       const edge=Array.from({length:10},(_,i)=>pt(i,i%2?5.2:11)).join(' ');
       return `<svg class="gm-star ${on?'on':'off'}" width="${px}" height="${px}" viewBox="0 0 24 24" role="img" aria-label="${TIER[kind].name} star, ${on?'earned':'not earned yet'}"><polygon points="${edge}" fill="${on?a:'#8d97a3'}" fill-opacity="${on?1:.28}" stroke="${on?c:'#8d97a3'}" stroke-width="1.3" stroke-linejoin="round"/>${on?Array.from({length:5},(_,i)=>`<polygon points="12,12.6 ${pt(i*2,11)} ${pt(i*2+1,5.2)}" fill="${b}"/>`).join(''):''}</svg>`;
     }
-    const starRow=(tr,px)=>AWARDS.map(k=>star(k,has(tr,k),k==='legendary'?px+4:px)).join('');
+    const starRow=(tr,px)=>AWARDS.map(k=>star(k,has(tr,k),px)).join('');
     const many=(n,w)=>`${n} ${w}${n===1?'':'s'}`,cap=t=>t[0].toUpperCase()+t.slice(1);
     function badge(){const e=$('navStars'),s=STARS_.reduce((a,k)=>a+count(k),0),t=count('legendary');if(e)e.textContent=s||t?`${many(s,'star')} · ${t} ${t===1?'trophy':'trophies'}`:'Play'}
 
@@ -1668,7 +1675,7 @@
       if(endless)mine().forEach(tr=>need[tr]=1);
       else{deck.forEach(([tr,f])=>{(pool[tr]??=[]).push(f);});for(const tr in pool)need[tr]=pool[tr].length}
       const ts=n?(n===1?[save.two.t]:save.three.t):[];
-      G={n,L,need,pool,won:[],hadT:new Set(),total:Object.values(need).reduce((a,b)=>a+b,0),ships:[],score:0,streak:0,top:0,shields:SHIELDS,hits:0,shots:0,spawned:0,wait:0,seen:{},missed:new Set(),items:new Map(),forms,ts,bag:[],retry:{},conj:n>0,aim:0,held:null};
+      G={n,L,need,pool,got:{},won:[],hadT:new Set(),total:Object.values(need).reduce((a,b)=>a+b,0),ships:[],score:0,streak:0,top:0,shields:SHIELDS,hits:0,shots:0,spawned:0,wait:0,seen:{},missed:new Set(),items:new Map(),forms,ts,bag:[],retry:{},conj:n>0,aim:0,held:null};
       showAnswers();pace(n);showTips();
       fx=[];over.hidden=true;$('gmHud').hidden=false;input.disabled=false;input.value='';
       say(save.show==='always'?'Every ship shows its answer. Type it, then press Enter.':G.teach.size||G.newT.size?`New ${G.teach.size?'verbs':'tenses'} show their answer the first time.`:G.conj?'Type the whole word with its ending, then press Enter.':'Type the verb or just its root, then press Enter.');
@@ -1678,6 +1685,7 @@
     function setMode(m){mode=m;document.body.classList.toggle('gm-playing',m!=='menu');$('gm').classList.toggle('home',m==='menu');$('gm').classList.toggle('still',m==='pause'||m==='end');if(m!=='menu')over.className='gm-over';last=0;if(!raf)raf=requestAnimationFrame(loop)}
     const left=()=>Object.values(G.need).reduce((a,b)=>a+b,0);
     function pick(){
+      const only=Object.keys(G.need);if(G.conj&&only.length===1)return G.L.endless||G.pool[only[0]].length?only[0]:null; // one verb: its forms can share the sky
       const on=new Set(G.ships.map(s=>s.tr)),all=Object.keys(G.need).filter(tr=>G.need[tr]>0&&!on.has(tr));
       // Bring new verbs in one at a time, and leave a gap before a verb comes back.
       const order=G.order,ok=all.filter(tr=>!(G.teach.has(tr)&&G.spawned<order.indexOf(tr)*3)&&(G.seen[tr]===undefined||G.spawned-G.seen[tr]>=2));
@@ -1711,7 +1719,7 @@
       }
     }
     const isPractice=conj=>save.show==='always'||(conj&&save.tips);
-    const practiceBox=(id,conj,tips)=>`<h3>Practice</h3><div class="gm-seg" role="group" aria-label="Show the answer"><b>Show the answer</b><div>${[['first','First time'],['always','Every time'],['never','Never']].map(([k,t])=>`<button id="${id}-${k}" data-show="${k}" aria-pressed="${save.show===k}">${t}</button>`).join('')}</div></div>
+    const practiceBox=(id,conj,tips)=>`<h3>Practice</h3><div class="gm-seg" role="group" aria-label="Show the answer"><b>Show the answer</b><div>${[['always','Every time'],['first','First time'],['never','Never']].map(([k,t])=>`<button id="${id}-${k}" data-show="${k}" aria-pressed="${save.show===k}">${t}</button>`).join('')}</div></div>
       ${tips?`<div class="gm-chips"><button class="gm-chip" id="${id}-tips" data-tips="1" aria-pressed="${!!(conj&&save.tips)}" ${conj?'':'disabled'}><b>Tips: ${conj&&save.tips?'on':'off'}</b><small>${conj?'Tense endings on screen as you play':'For levels 2 and 3, where verbs have endings'}</small></button></div>`:''}
       <p class="gm-note">${isPractice(conj)?'Just practice: no stars or trophies.':'Stars and trophies count.'}</p>`;
     function pickPractice(b){if(b.dataset.show)save.show=b.dataset.show;else save.tips=!save.tips;keep()}
@@ -1750,7 +1758,7 @@
     }
     const mult=()=>Math.min(4,1+Math.floor(G.streak/5));
     const formKey=it=>it.tense==='base'?'base':it.tense+'|'+it.person;
-    function hit(s,typed){
+    function hit(s){
       const now=performance.now(),{x,y}=shipPos(s),it=s.it;G.aim=aimAt(x,y);
       G.ships=G.ships.filter(o=>o!==s);G.hits++;G.shots++;G.streak++;G.top=Math.max(G.top,G.streak);
       const pts=(s.teach?50:100+Math.round(100*(1-s.p)))*mult();G.score+=pts;
@@ -1759,7 +1767,7 @@
       const fresh=s.teach||s.tipped?[]:credit(it);if(s.tipped&&!met(s.tr))save.met.push(s.tr);fresh.forEach(k=>G.won.push([s.tr,k]));
       fx.push({kind:'beam',x,y,t0:now,life:300},{kind:'word',it,x,y,t0:now,life:1300});
       if(!calm.matches)fx.push({kind:'bits',x,y,t0:now,life:650,bits:petals()});
-      say(`${exactly(it,typed)?'':'Spelled '}${say2(it)} = ${meaning(it)}. +${pts}${fresh.length?`. <b>${cap(fresh.map(prize).join(' and '))} for ${s.tr}!</b>`:''}`,'good');
+      say(`${say2(it)} = ${meaning(it)}. +${pts}${fresh.length?`. <b>${cap(fresh.map(prize).join(' and '))} for ${s.tr}!</b>`:''}`,'good');
       fresh.length?sfx.star():sfx.hit();hud();keep();if(!G.L.endless&&left()<=0)finish(true);
     }
     function fire(){
@@ -1768,11 +1776,11 @@
       const no=msg=>{say(msg,'bad');stale=true},again=msg=>{input.value=typed;say(msg,'bad');sfx.bad()}; // leave the word there to be fixed, at no cost
       if(mode==='miss'){
         const it=G.held.it;
-        if(!right(it,typed))return loosely(it,typed)?again(markHint(it,typed)):bySound(it,typed)?again(soundHint(it,typed)):(m=>{
-          const type=`Type ${save.phonetic?say2(it):`<b>${it.word}</b>`}.`;m?again(`${nearTip(it,m)} ${type}`):no(`Not quite. ${type}`)})(nearMiss(it,typed));
+        if(!exactly(it,typed))return loosely(it,typed)?again(markHint(it,typed)):bySound(it,typed)?again(soundHint(it,typed)):(m=>{
+          const type=`Type <b>${it.word}</b>.`;m?again(`${nearTip(it,m)} ${type}`):no(`Not quite. ${type}`)})(nearMiss(it,typed));
         over.hidden=true;G.held=null;G.ships.forEach(s=>s.p=Math.max(0,s.p-.2));say('That’s it. It will come back soon.','good');return setMode('play');
       }
-      const s=G.ships.find(o=>exactly(o.it,typed))||G.ships.find(o=>right(o.it,typed));if(s)return hit(s,typed);
+      const s=G.ships.find(o=>exactly(o.it,typed));if(s)return hit(s);
       const plain=G.ships.find(o=>loosely(o.it,typed));if(plain)return again(markHint(plain.it,typed));
       const heardAs=G.ships.find(o=>bySound(o.it,typed));if(heardAs)return again(soundHint(heardAs.it,typed));
       const it=known[fold(typed)]||Object.values(ITEMS).find(i=>bySound(i,typed));
@@ -1790,7 +1798,7 @@
       fx.push({kind:'flash',t0:performance.now(),life:350});sfx.miss();hud();input.value='';
       if(G.shields<=0)return finish(false);
       G.held=s;setMode('miss');
-      over.innerHTML=`<div class="gm-card"><p>That one got through. Type it to keep going, there’s no rush.${G.shields===1?' Too fast? Move the speed slider below.':''}</p><h3>${meaning(it)}</h3><div><span class="gm-tr big">${split(it)}</span>${it.sound===it.word?'':`<p>sounds like <b>${it.sound}</b></p>`}</div>${it.tense==='base'?`<p>The root is <b>${it.root}</b>.</p>`:`<ul class="gm-why">${it.why.slice(0,4).map(w=>`<li>${w}</li>`).join('')}</ul>`}</div>`;
+      over.classList.add('missed');over.innerHTML=`<div class="gm-card"><p>That one got through. Type it to keep going, there’s no rush.${G.shields===1?' Too fast? Move the speed slider below.':''}</p><h3>${meaning(it)}</h3><div><span class="gm-tr big">${split(it)}</span>${it.sound===it.word?'':`<p>sounds like <b>${it.sound}</b></p>`}</div>${it.tense==='base'?`<p>The root is <b>${it.root}</b>.</p>`:`<ul class="gm-why">${it.why.slice(0,4).map(w=>`<li>${w}</li>`).join('')}</ul>`}</div>`;
       over.hidden=false;over.scrollTop=0;say(`${G.shields} ${G.shields===1?'shield':'shields'} left.`,'bad');
     }
     // Focus the main button late, so an Enter meant for the last ship can't press it.
@@ -1820,13 +1828,12 @@
       over.className='gm-over';over.innerHTML=`<div class="gm-card wide sets"><div class="gm-head"><h2>Choose your verbs</h2><div class="gm-row"><button class="red" id="gmMain">Done</button></div></div>
         <div class="gm-bulk"><button class="gold" id="gmNext"></button><button class="plain" id="gmAll">Choose all ${ORDER.length}</button><button class="plain" id="gmNone">Clear all</button></div>
         <p class="gm-note" id="gmHint" role="status"></p>
-        <div class="gm-legend">${AWARDS.map(k=>`<div>${star(k,true,34)}<span><b>${TIER[k].name}: ${count(k)} of ${ORDER.length}</b><small>${TIER[k].rule}</small></span></div>`).join('')}</div>
         <div class="gm-sets" id="gmSets"></div></div>`;
       const show=note=>{
         const on=mine(),s=nextSet();
         $('gmNext').disabled=!s;$('gmNext').textContent=s?`Add the next four: ${s.verbs.filter(tr=>!on.includes(tr)).join(', ')}`:'Every verb is chosen';
         $('gmHint').textContent=note||`${on.length} of ${ORDER.length} verbs chosen. `+(on.length?'The sets run from the most common verbs to the trickiest.':'Choose at least one to play.');
-        $('gmSets').innerHTML=SETS.map((x,i)=>{const c=x.verbs.filter(tr=>on.includes(tr)).length;return `<section><header><small>Verbs ${i*4+1} to ${i*4+4}</small><b>${x.name}</b><button class="gm-set" id="gm-set-${i}" data-set4="${i}">${c===4?'Take out all four':'Add all four'}</button></header><div>${x.verbs.map(tr=>{const p=progress(tr,'legendary'),b=progress(tr,'bronze');return `<button class="gm-verb ${has(tr,'legendary')?'full':''}" data-pick="${tr}" aria-pressed="${on.includes(tr)}"><i>${on.includes(tr)?'✓':''}</i><b>${tr}</b><small>${V[tr].en}</small><span class="st">${starRow(tr,20)}</span><small class="pr">${AWARDS.every(k=>has(tr,k))?'Mastered':p||has(tr,'bronze')?`${p} of 24 forms`:b?`${b} of ${BRONZE} for bronze`:'Not started'}</small></button>`}).join('')}</div></section>`}).join('');
+        $('gmSets').innerHTML=SETS.map((x,i)=>{const c=x.verbs.filter(tr=>on.includes(tr)).length;return `<section><header><small>Verbs ${i*4+1} to ${i*4+4}</small><b>${x.name}</b><button class="gm-set" id="gm-set-${i}" data-set4="${i}">${c===4?'Take out all four':'Add all four'}</button></header><div>${x.verbs.map(tr=>`<button class="gm-verb ${has(tr,'legendary')?'full':''}" data-pick="${tr}" aria-pressed="${on.includes(tr)}"><i>${on.includes(tr)?'✓':''}</i><b>${tr}</b><small>${V[tr].en.replace('(a person)','someone')}</small><span class="st">${starRow(tr,18)}</span></button>`).join('')}</div></section>`}).join('');
       };
       const set=(a,note)=>{save.pick=a;keep();show(note)};
       over.querySelector('.gm-card').onclick=e=>{
@@ -1850,12 +1857,11 @@
       const show=warn=>{
         const o=n===1?{t:[save.two.t],p:save.two.p}:save.three,all=mine(),none=!all.length,deck=plan(n),asked=new Set(deck.map(d=>d[0])).size;
         $('gmSum').innerHTML=`<b>${none?'No verbs':many(all.length,'verb')} chosen</b> <span>${none?'Choose at least one to play.':all.length<=8?all.join(', '):all.slice(0,6).join(', ')+` and ${all.length-6} more`}</span>`;
-        const stop=isPractice(n)?'':n&&o.p.length<6&&n===1?'Turn on all six persons to earn silver.':n===2&&o.t.length<4?'Turn on all four tenses to earn gold and trophies.':n===2&&o.p.length<6?'Turn on all six persons to earn trophies. Gold works with any persons.':'';
-        $('gmHint').textContent=warn||[asked<all.length?`This round asks ${asked} of your ${all.length} verbs, and the next round brings others.`:'',stop,isPractice(n)?'':'Right answers add up from round to round, even if your shields run out.'].filter(Boolean).join(' ');
+        const solo=trophyVerb(n),goal=isPractice(n)?'':solo?`Trophy round: all 24 forms of ${solo}.`:n===0?'Bronze star: get a verb right three times in one round.':n===1?(o.p.length<6?'Turn on all six persons to earn silver.':'Silver star: get all six persons of a verb right in one round.'):o.t.length<4?'Turn on all four tenses to earn gold and trophies.':'Gold star: get a verb right in all four tenses in one round.'+(o.p.length<6?' Trophies need all six persons on.':all.length>1?' For a trophy, choose just one verb.':' Trophy: get all 24 forms right.');
+        $('gmHint').textContent=warn||[goal,!solo&&asked<all.length?`This round asks ${asked} of your ${all.length} verbs, and the next round brings others.`:''].filter(Boolean).join(' ');
         $('gmOpts').innerHTML=(n?`<h3>${n===1?'Tense (one at a time)':'Tenses'}</h3><div class="gm-chips">${CONJ.map(k=>chip('t',k,...TENSES[k],o.t.includes(k))).join('')}</div>
           <h3>Persons</h3><div class="gm-chips">${Object.entries(PERSONS6).map(([k,[a,b]])=>chip('p',k,a,b,o.p.includes(k))).join('')}</div>`:'')+`
-          ${practiceBox('gmP',n>0,n>0)}
-          <h3>Spelling</h3><div class="gm-chips">${chip('x','exact','Exact Turkish letters',save.exact?'calismak doesn’t count':'calismak is fine too',save.exact)}${chip('x','phonetic','Phonetic',save.phonetic?'chalishmak counts too':'chalishmak doesn’t count',save.phonetic)}</div>`;;
+          ${practiceBox('gmP',n>0,n>0)}`;
         $('gmMain').disabled=$('gmEndless').disabled=none;if(none){$('gmTable').innerHTML='';return}
         const it=item(ex,'base');
         $('gmTable').innerHTML=`<h3>Your verbs</h3><div class="gm-mine">${all.map(tr=>`<button data-ex="${tr}" aria-pressed="${tr===ex}"><b>${tr}</b> <small>${V[tr].en}</small></button>`).join('')}</div>`+(n?`<h3>How ${ex} changes</h3><div class="gm-scroll"><table><thead><tr><th></th>${o.t.map(t=>`<th>${TENSES[t][0]}</th>`).join('')}</tr></thead><tbody>${o.p.map(p=>`<tr><th>${PERSONS6[p][1]}</th>${o.t.map(t=>`<td class="gm-tr">${split(item(ex,t+'|'+p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p>You’ll see “to ${V[ex].en}” and type <b>${ex}</b>, or just its root, <b>${it.root}</b>.${it.sound===ex?'':` It sounds like <b>${it.sound}</b>.`}</p>`)+(n?'<p class="gm-note">Choose a verb to see how it changes.</p>':'');
@@ -1868,8 +1874,7 @@
         if(tr){ex=tr;const y=over.querySelector('.gm-mine').scrollTop;show();over.querySelector('.gm-mine').scrollTop=y;over.querySelector(`[data-ex="${tr}"]`).focus({preventScroll:true})}
         else if(kind){
           let warn='';const o=n===1?save.two:save.three;
-          if(kind==='x')save[k]=!save[k];
-          else if(kind==='t'&&n===1)o.t=k;
+          if(kind==='t'&&n===1)o.t=k;
           else{const next=flip(o[kind],k,kind==='t'?CONJ:WHO);if(next.length)o[kind]=next;else warn=kind==='t'?'Keep at least one tense on.':'Keep at least one person on.'}
           keep();show(warn);$(b.id).focus({preventScroll:true});
         }
@@ -1885,7 +1890,7 @@
       over.className='gm-over front';scene(true);
       over.innerHTML=`<div class="gm-home"><div class="gm-hero"><div class="gm-logo"><h2>Verb <span>Blaster</span></h2><p>Defend Istanbul. Type each verb in Turkish before it lands.</p>
           <button class="gm-play" id="gmMain">${star(LEVELS[at].wins.at(-1),true,38)}<span><b>${on.length?`Play level ${at+1}`:'Choose verbs'}</b><small>${on.length?`with your ${many(on.length,'verb')}`:'to start playing'}</small></span></button></div>
-        <div class="gm-case"><h3>Your trophy case</h3>${AWARDS.map(k=>`<div>${star(k,count(k)>0,38)}<span><b>${TIER[k].name}</b><small>${TIER[k].rule}</small></span><strong>${count(k)}<small> of ${ORDER.length} verbs</small></strong></div>`).join('')}</div></div>
+        <div class="gm-case"><h3>Your trophy case</h3><p>Each one is earned in a single round.</p>${AWARDS.map(k=>`<div>${star(k,count(k)>0,38)}<span><b>${TIER[k].name}</b><small>${TIER[k].rule}</small></span><strong>${count(k)}<small> of ${ORDER.length} verbs</small></strong></div>`).join('')}</div></div>
         <div class="gm-tiles">${LEVELS.map((L,i)=>`<button data-gl="${i}" ${i===at?'aria-current="true"':''} class="${L.wins.every(k=>count(k)===ORDER.length)?'full':''}"><small>Level ${i+1}</small><b>${L.name}</b><span class="vs">${L.text}</span><span class="st">${L.wins.map(k=>`<span>${star(k,count(k,on)>0,k==='legendary'?34:30)}<small>${count(k,on)} of ${on.length}</small></span>`).join('')}</span><small class="best">${save.best[L.id]?`Best ${save.best[L.id].toLocaleString('en')}`:'No best score yet'}${save.best[L.id+'e']?` · Endless ${save.best[L.id+'e'].toLocaleString('en')}`:''}</small></button>`).join('')}
           <button id="gmVerbs" class="pickt"><small>Verbs and stars</small><b>${on.length} of ${ORDER.length} chosen</b><span class="vs">See the stars on every verb, and add more, four at a time.</span><span class="cta">Choose verbs</span></button></div>${homeBar()}</div>`;
       over.hidden=false;over.scrollTop=0;say('');if(shown())scrollTo({top:0});over.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>brief(+b.dataset.gl));
@@ -1910,7 +1915,7 @@
       const hide=mode==='pause'&&G?G.ships:null;if(hide)G.ships=[];draw(t);if(hide)G.ships=hide;
       if(mode==='play'||mode==='miss'||fx.length||(mode==='menu'&&!calm.matches))raf=requestAnimationFrame(loop);
     }
-    function scene(f){if(front!==f){front=f;back=null;fit()}} // the home screen frames the city higher up
+    function scene(f){if(front!==f){front=f;back=null;fit()}} // the home screen shows a slightly smaller city, with two ships as examples
     function fit(){
       const st=$('gmStage'),vv=window.visualViewport,small=innerWidth<=620||innerHeight<500||(vv&&vv.height<500);
       // On a phone the keyboard covers half the page: the sky fills what is left, and `tight` drops the extras.
